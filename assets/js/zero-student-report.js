@@ -1297,15 +1297,10 @@ async function parseExcelFile(file) {
 
                     const remarksVal = colMapping.remarks !== -1 ? cleanStr(row[colMapping.remarks]) : cleanStr(row[11]);
                     const studentsVal = colMapping.students !== -1 ? cleanStr(row[colMapping.students]) : cleanStr(row[12]);
-                    const convenerVal = colMapping.convenerRemarks !== -1 ? cleanStr(row[colMapping.convenerRemarks]) : cleanStr(row[13]);
                     const facultyClaimVal = colMapping.facultyClaim !== -1 ? cleanStr(row[colMapping.facultyClaim]) : "";
 
-                    let finalRemarks = remarksVal;
-                    if (!finalRemarks && convenerVal) {
-                        finalRemarks = convenerVal;
-                    } else if (finalRemarks && convenerVal && convenerVal !== finalRemarks) {
-                        finalRemarks = `${finalRemarks} (${convenerVal})`;
-                    }
+                    // Only use the dedicated REMARKS column so rows without remarks are not shown
+                    const finalRemarks = remarksVal;
 
                     if (!srNoVal && !roomVal && !subjectVal) continue;
 
@@ -1357,12 +1352,27 @@ async function parseExcelFile(file) {
     });
 }
 
-function processParsedExcelRows(allRows) {
-    const normalizeBranch = (str) => {
-        if (!str) return "";
-        return str.toUpperCase().replace(/[\.\s\-\&]/g, "").replace(/[\(\)]/g, "");
-    };
+function classifyBranchDepartment(branchStr) {
+    const upper = (branchStr || "").toUpperCase().replace(/\s+/g, " ").trim();
+    if (!upper) return null;
 
+    // Whitelist only CE and IT department branches/programs
+    const isCe = upper.includes("COMP.") ||
+        upper.includes("COMPUTER") ||
+        /(?:^|[^A-Z])(CE|CSE)(?:[^A-Z]|$)/.test(upper);
+
+    const isIt = upper.includes("INFORMATION TECH") ||
+        upper.includes("INFO TECH") ||
+        upper.includes("INFO. TECH") ||
+        /(?:^|[^A-Z])(IT|ICT)(?:[^A-Z]|$)/.test(upper);
+
+    if (isCe && !isIt) return "Computer Engineering";
+    if (isIt && !isCe) return "Information Technology";
+    if (isCe && isIt) return "AMBIGUOUS";
+    return null;
+}
+
+function processParsedExcelRows(allRows) {
     let allValidRows = [];
     let seenKeys = new Set();
 
@@ -1371,21 +1381,10 @@ function processParsedExcelRows(allRows) {
         const hasValidRemark = (cleanRemarks !== "" && cleanRemarks !== "-" && cleanRemarks !== "--" && cleanRemarks !== "---" && cleanRemarks !== "N/A" && cleanRemarks !== "NA");
         row.hasValidRemark = hasValidRemark;
 
-        const clean = normalizeBranch(row.branch);
-        const cleanBranchLower = clean ? clean.toLowerCase() : "";
-
-        // 1. Minus (exclude) Civil, Mechanical, Electrical, Chemical, Automobile branch rows completely
-        const isNonCeItBranch = cleanBranchLower.includes("civil") ||
-            cleanBranchLower.includes("mechanical") ||
-            cleanBranchLower.includes("mech") ||
-            cleanBranchLower.includes("electrical") ||
-            cleanBranchLower.includes("elect") ||
-            cleanBranchLower.includes("chemical") ||
-            cleanBranchLower.includes("automobile") ||
-            cleanBranchLower.includes("auto");
-
-        if (isNonCeItBranch) {
-            return; // Exclude non-CE/non-IT department rows completely
+        // 1. Strictly include only CE and IT department branches (exclude Civil, Mech, Electrical, EC, Aero, Chemical, etc.)
+        const branchDept = classifyBranchDepartment(row.branch);
+        if (!branchDept) {
+            return;
         }
 
         // 2. Resolve faculty initials with mappings for variations
@@ -1424,27 +1423,18 @@ function processParsedExcelRows(allRows) {
         const facultyDept = matchedFaculty.department ? matchedFaculty.department.trim() : "";
         const facultyName = matchedFaculty.name;
 
-        // 3. Auto-detect department (CE/CSE vs IT) perfectly based on Faculty Department & Branch Context
+        // 3. Auto-detect department (CE/CSE vs IT): prioritize branch classification, then faculty department
         let autoDept = "";
 
         const facDeptNorm = (facultyDept || "").toUpperCase();
         const isFacIt = facDeptNorm.includes("INFORMATION") || facDeptNorm.includes("IT") || (matchedFaculty.dept && matchedFaculty.dept.toUpperCase() === "IT");
         const isFacCe = facDeptNorm.includes("COMPUTER") || facDeptNorm.includes("CE") || (matchedFaculty.dept && matchedFaculty.dept.toUpperCase() === "CE");
 
-        if (clean) {
-            const cleanLower = clean.toLowerCase();
-
-            const isExplicitItBranch = (cleanLower.includes("b.tech(it)") || cleanLower.includes("diploma(it)") || (cleanLower.includes("it") && !cleanLower.includes("ce") && !cleanLower.includes("cse")));
-            const isExplicitCeBranch = (cleanLower.includes("b.tech(ce)") || cleanLower.includes("diploma(ce)") || (cleanLower.includes("computer engineering") && !cleanLower.includes("it")));
-
-            if (isExplicitItBranch) {
-                autoDept = "Information Technology";
-            } else if (isExplicitCeBranch) {
-                autoDept = "Computer Engineering";
-            }
+        if (branchDept === "Computer Engineering" || branchDept === "Information Technology") {
+            autoDept = branchDept;
         }
 
-        // If branch is shared/ambiguous (e.g. "B TECH CE & CSE CLASS-X1 PLM") or branch didn't explicitly override, rely on Faculty's official Department
+        // If branch is shared/ambiguous (e.g. "CE & IT"), rely on Faculty's official Department
         if (!autoDept) {
             if (isFacIt) {
                 autoDept = "Information Technology";
@@ -1484,12 +1474,8 @@ function processParsedExcelRows(allRows) {
 
     const remarkRows = allValidRows.filter(r => r.hasValidRemark);
 
-    // If there are entries with valid remarks, show those by default. Otherwise fall back to all valid entries.
-    if (remarkRows.length > 0) {
-        pdfParsedData = remarkRows;
-    } else {
-        pdfParsedData = allValidRows;
-    }
+    // Strictly show only rows with valid remarks; if none have remarks, show none.
+    pdfParsedData = remarkRows;
     pdfEligibleRowsCount = pdfParsedData.length;
 }
 
@@ -1788,7 +1774,7 @@ async function handleBatchImport() {
                 sheetData = await sheetRes.json();
             } catch (jsonErr) { }
 
-            if (!sheetRes.ok && !sheetData.success && !sheetData.duplicate) {
+            if ((!sheetRes.ok && !sheetData.success && !sheetData.duplicate) || sheetData.success === false) {
                 let errMsg = sheetData.error || 'Google sheet proxy write failed';
                 if (sheetData.details) errMsg += ` (${sheetData.details})`;
                 throw new Error(errMsg);

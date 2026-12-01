@@ -4,11 +4,15 @@
  * Routes client-side log requests through the backend to protect Apps Script URLs.
  */
 
-// Enable session parsing
-session_start();
+// Enable session parsing if not already started
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 
-// Define access guard
-define('SECURE_ACCESS', true);
+// Define access guard if not already defined
+if (!defined('SECURE_ACCESS')) {
+    define('SECURE_ACCESS', true);
+}
 
 // Configure response headers
 header("Access-Control-Allow-Origin: *");
