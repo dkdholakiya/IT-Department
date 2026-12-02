@@ -80,13 +80,27 @@ if (is_string($impToken) && preg_match('/^[a-f0-9]{32}$/', $impToken)) {
     if (!defined('IMP_SESSION_TOKEN')) {
         define('IMP_SESSION_TOKEN', $impToken);
     }
-    ini_set('session.use_cookies', 0);
-    ini_set('session.use_only_cookies', 0);
+    @ini_set('session.use_cookies', 0);
+    @ini_set('session.use_only_cookies', 0);
+    @ini_set('session.use_strict_mode', 0);
     session_id('imp-' . $impToken);
 }
 
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
+}
+
+if (defined('IMP_SESSION_TOKEN') && empty($_SESSION['authenticated'])) {
+    $impFile = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'gmiu_imp_' . IMP_SESSION_TOKEN . '.json';
+    if (file_exists($impFile)) {
+        $impData = json_decode((string)@file_get_contents($impFile), true);
+        if (is_array($impData) && !empty($impData['authenticated'])) {
+            foreach ($impData as $k => $v) {
+                $_SESSION[$k] = $v;
+            }
+        }
+        @unlink($impFile);
+    }
 }
 
 // 5. Output Buffering

@@ -456,40 +456,36 @@ class FacultyController extends Controller
             return;
         }
 
-        // Keep Super Admin's session & cookie untouched; create an isolated session for the new tab
-        if (session_status() === PHP_SESSION_ACTIVE) {
-            session_write_close();
-        }
-
+        // Keep Super Admin's session & cookie untouched; write isolated session payload for the new tab
         $impToken = bin2hex(random_bytes(16));
-
-        ini_set('session.use_cookies', 0);
-        ini_set('session.use_only_cookies', 0);
-        session_id('imp-' . $impToken);
-        session_start();
-
         $now = time();
-        $_SESSION['authenticated'] = true;
-        $_SESSION['login_time'] = $now;
-        $_SESSION['login_expires_at'] = $now + Auth::SESSION_LIFETIME;
-        $_SESSION['is_impersonated'] = true;
-        $_SESSION['user'] = [
-            'id'          => $targetUser['id'] ?? '',
-            'username'    => $targetUser['username'] ?? '',
-            'name'        => $targetUser['name'] ?? '',
-            'email'       => strtolower(trim($targetUser['email'] ?? '')),
-            'role'        => $targetUser['role'] ?? 'staff',
-            'department'  => $targetUser['department'] ?? '',
-            'designation' => $targetUser['designation'] ?? '',
-            'empId'       => $targetUser['empId'] ?? '',
-            'initials'    => $targetUser['initials'] ?? '',
-            'avatarClass' => $targetUser['avatarClass'] ?? ''
+        $impPayload = [
+            'authenticated'    => true,
+            'login_time'       => $now,
+            'login_expires_at' => $now + Auth::SESSION_LIFETIME,
+            'is_impersonated'  => true,
+            'user'             => [
+                'id'          => $targetUser['id'] ?? '',
+                'username'    => $targetUser['username'] ?? '',
+                'name'        => $targetUser['name'] ?? '',
+                'email'       => strtolower(trim($targetUser['email'] ?? '')),
+                'role'        => $targetUser['role'] ?? 'staff',
+                'department'  => $targetUser['department'] ?? '',
+                'designation' => $targetUser['designation'] ?? '',
+                'empId'       => $targetUser['empId'] ?? '',
+                'initials'    => $targetUser['initials'] ?? '',
+                'avatarClass' => $targetUser['avatarClass'] ?? ''
+            ],
+            'flash_success'    => 'Logged in directly as ' . ($targetUser['name'] ?? ($targetUser['username'] ?? 'Faculty Member')) . '.'
         ];
 
-        $displayName = $targetUser['name'] ?? ($targetUser['username'] ?? 'Faculty Member');
-        $_SESSION['flash_success'] = 'Logged in directly as ' . $displayName . '.';
-        session_write_close();
+        $impFile = rtrim(sys_get_temp_dir(), '/\\') . DIRECTORY_SEPARATOR . 'gmiu_imp_' . $impToken . '.json';
+        if (@file_put_contents($impFile, json_encode($impPayload), LOCK_EX) === false) {
+            $this->json(['success' => false, 'error' => 'Failed to initialize isolated faculty session.'], 500);
+            return;
+        }
 
+        $displayName = $targetUser['name'] ?? ($targetUser['username'] ?? 'Faculty Member');
         $baseDashboard = function_exists('base_url') ? base_url('dashboard') : '/dashboard';
         $separator = (strpos($baseDashboard, '?') !== false) ? '&' : '?';
         $targetUrl = $baseDashboard . $separator . '_imp=' . $impToken;
