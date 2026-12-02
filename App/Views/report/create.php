@@ -4363,11 +4363,17 @@ Department of CE & IT`;
                     if (pdfObj && pdfObj.data) {
                         attachmentsList.push(pdfObj);
                     }
-                    if (zipObj && zipObj.attachment && zipObj.filename) {
+                    // Guard total base64 payload size (~18MB) to prevent post_max_size / Gmail 25MB rejections
+                    const pdfLen = (pdfObj && pdfObj.data) ? pdfObj.data.length : 0;
+                    const zipLen = (zipObj && zipObj.attachment) ? zipObj.attachment.length : 0;
+                    const includeZip = zipObj && zipObj.attachment && zipObj.filename && ((pdfLen + zipLen) <= 18 * 1024 * 1024);
+                    if (includeZip) {
                         attachmentsList.push({
                             data: zipObj.attachment,
                             filename: zipObj.filename
                         });
+                    } else if (zipLen > 0) {
+                        console.warn("ZIP attachment skipped from email due to size limit; Drive link/PDF retained.");
                     }
 
                     const htmlMessageFaculty = generateReportHtml(true);
@@ -4400,8 +4406,9 @@ Department of CE & IT`;
                     // 1. Prepare Master JSON Record Payload
                     const reportPayload = collectReportPayload();
 
-                    // 2. Prepare Email Dispatch Payload
+                    // 2. Prepare Email Dispatch Payload (sync: true ensures server verifies SMTP before returning)
                     const emailPayload = {
+                        sync: true,
                         emails: [
                             {
                                 to: facultyEmail,
@@ -4417,8 +4424,8 @@ Department of CE & IT`;
                             }
                         ],
                         attachments: attachmentsList,
-                        attachment: zipObj ? zipObj.attachment : "",
-                        filename: zipObj ? zipObj.filename : "",
+                        attachment: includeZip ? zipObj.attachment : "",
+                        filename: includeZip ? zipObj.filename : "",
                         dept: document.getElementById("facultyDept").value === "Computer Engineering" ? "CE" : "IT"
                     };
 
@@ -4429,7 +4436,7 @@ Department of CE & IT`;
                         body: JSON.stringify(reportPayload)
                     })
                     .then(r => r.json())
-                    .then(jsonData => {
+                    .then(async jsonData => {
                         if (!jsonData || !jsonData.success) {
                             throw new Error(jsonData?.error || "Unknown error occurred on server while saving record.");
                         }
@@ -4437,40 +4444,58 @@ Department of CE & IT`;
                         // Update submit button state
                         submitBtn.innerHTML = `
                             <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                            <span>Dispatching Emails...</span>
+                            <span>Dispatching Emails &amp; Syncing Sheet...</span>
                         `;
 
-                        // Send emails to send-email.php without keepalive size limits (server responds instantly in ~50ms via flush and completes SMTP in background)
-                        return fetch((window.baseUrl || "") + "send-email.php", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify(emailPayload)
-                        })
-                        .then(r => r.json())
-                        .catch(err => {
-                            console.warn("Email dispatch notification:", err);
-                            return { success: true };
-                        })
-                        .then(() => {
-                            // Success toast
-                            showToast(window.isEditMode ? "SUCCESS: Report successfully updated!" : "SUCCESS: Report saved & emails dispatched!");
+                        // Dispatch emails synchronously and verify real SMTP result
+                        let emailFailedMsg = "";
+                        try {
+                            const emailResp = await fetch((window.baseUrl || "") + "send-email.php", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(emailPayload)
+                            });
+                            const emailData = await emailResp.json().catch(() => null);
+                            if (!emailResp.ok || !emailData || !emailData.success) {
+                                emailFailedMsg = (emailData && emailData.error) ? emailData.error : `HTTP ${emailResp.status}`;
+                            } else if (Array.isArray(emailData.failed) && emailData.failed.length > 0) {
+                                emailFailedMsg = emailData.failed.map(f => `${f.to}: ${f.error}`).join("; ");
+                            }
+                        } catch (err) {
+                            emailFailedMsg = err.message || "Network error during email dispatch.";
+                        }
 
-                            submitBtn.innerHTML = `
-                                <i class="bi bi-check-circle-fill text-success me-1"></i>
-                                <span>Saved! Redirecting...</span>
-                            `;
+                        // Wait for Google Sheet sync (with 6s safety timeout) before redirecting
+                        try {
+                            await Promise.race([
+                                appendToGoogleSheet(),
+                                new Promise(resolve => setTimeout(resolve, 6000))
+                            ]);
+                        } catch (e) {
+                            console.warn("Google Sheets sync:", e);
+                        }
 
-                            // Fire and detach background Google Sheet sync
-                            try { appendToGoogleSheet(); } catch (e) { console.warn("Google Sheets sync:", e); }
+                        // Clear draft
+                        localStorage.removeItem("gmiu_it_report_draft");
 
-                            // Clear draft
-                            localStorage.removeItem("gmiu_it_report_draft");
+                        if (emailFailedMsg) {
+                            showToast("WARNING: Report saved, but email failed: " + emailFailedMsg, "error");
+                            submitBtn.disabled = false;
+                            submitBtn.innerHTML = `<i class="bi bi-exclamation-triangle"></i> Retry / Resend`;
+                            return;
+                        }
 
-                            // Redirect cleanly to index directory
-                            setTimeout(() => {
-                                window.location.href = (window.baseUrl || "") + "report";
-                            }, 300);
-                        });
+                        showToast(window.isEditMode ? "SUCCESS: Report successfully updated!" : "SUCCESS: Report saved, emailed & logged to Sheet!");
+
+                        submitBtn.innerHTML = `
+                            <i class="bi bi-check-circle-fill text-success me-1"></i>
+                            <span>Saved! Redirecting...</span>
+                        `;
+
+                        // Redirect cleanly to index directory
+                        setTimeout(() => {
+                            window.location.href = (window.baseUrl || "") + "report";
+                        }, 300);
                     });
                 })
                     .catch(err => {
@@ -5140,9 +5165,10 @@ Department of CE & IT`;
 
                 // Direct client fallback to Google Apps Script Web App
                 const sendDirectToSheet = (dataPayload) => {
-                    fetch(directScriptUrl, {
+                    return fetch(directScriptUrl, {
                         method: 'POST',
                         mode: 'no-cors',
+                        keepalive: true,
                         headers: { 'Content-Type': 'text/plain' },
                         body: JSON.stringify(dataPayload)
                     })
@@ -5156,7 +5182,7 @@ Department of CE & IT`;
                 };
 
                 // ── POST to Backend Sheets Proxy (with direct Google Apps Script fallback if proxy fails) ──
-                fetch('proxy-sheets.php?target=report', {
+                return fetch((window.baseUrl || '') + 'proxy-sheets.php?target=report', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
@@ -5171,15 +5197,16 @@ Department of CE & IT`;
                             showToast('✔ Report data logged to Department Sheet.');
                         } else {
                             console.warn('[GMIU Sheets] Proxy non-success, sending via direct fallback...', data?.error);
-                            sendDirectToSheet(payload);
+                            return sendDirectToSheet(payload);
                         }
                     })
                     .catch(err => {
                         console.warn('[GMIU Sheets] Proxy fetch failed, triggering direct fallback:', err);
-                        sendDirectToSheet(payload);
+                        return sendDirectToSheet(payload);
                     });
             } catch (err) {
                 console.error('[GMIU Sheets appendToGoogleSheet Error]:', err);
+                return Promise.resolve();
             }
         }
 

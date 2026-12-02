@@ -35,7 +35,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 }
 
 // Read and parse the incoming JSON payload
-$input = json_decode(file_get_contents('php://input'), true);
+$rawBody = file_get_contents('php://input');
+if (($rawBody === '' || $rawBody === false) && !empty($_SERVER['CONTENT_LENGTH']) && (int)$_SERVER['CONTENT_LENGTH'] > 0) {
+    http_response_code(413);
+    echo json_encode(["success" => false, "error" => "Payload too large for server post_max_size limit."]);
+    exit;
+}
+$input = json_decode($rawBody, true);
 if (!$input) {
     http_response_code(400);
     echo json_encode(["success" => false, "error" => "Invalid JSON payload."]);
@@ -466,11 +472,18 @@ $attachment = $input['attachment'] ?? '';
 $filename = $input['filename'] ?? '';
 $attachments = $input['attachments'] ?? [];
 
+$isSync = !empty($input['sync']);
+
 if (!empty($emails) && is_array($emails)) {
-    // Multi-email request: Respond to browser instantly (<30ms)
-    send_instant_success_response();
-    
-    // Background execution: Send SMTP emails first
+    if (!$isSync) {
+        // Multi-email request: Respond to browser instantly (<30ms)
+        send_instant_success_response();
+    }
+
+    $sentCount = 0;
+    $failedList = [];
+
+    // Send SMTP emails
     foreach ($emails as $idx => $item) {
         $to = $item['to'] ?? '';
         if (empty($to)) continue;
@@ -486,22 +499,46 @@ if (!empty($emails) && is_array($emails)) {
         }
 
         $sent = false;
+        $lastErr = '';
         for ($attempt = 1; $attempt <= 2; $attempt++) {
             try {
                 send_smtp_email($to, $cc, $subject, $html, $email, $appPassword, $item_attachment, $item_filename, $from_name, $item_attachments);
                 $sent = true;
+                $sentCount++;
                 break;
             } catch (Exception $e) {
-                error_log("Multi-SMTP Error for recipient {$to} (Attempt {$attempt}): " . $e->getMessage());
+                $lastErr = $e->getMessage();
+                error_log("Multi-SMTP Error for recipient {$to} (Attempt {$attempt}): " . $lastErr);
                 if ($attempt < 2) {
                     sleep(1);
                 }
             }
         }
+        if (!$sent) {
+            $failedList[] = ['to' => $to, 'error' => $lastErr];
+        }
     }
 
     // After emails are dispatched, log execution tracking
     track_email_execution($input, $config, $email);
+
+    if ($isSync) {
+        if ($sentCount === 0 && !empty($failedList)) {
+            http_response_code(500);
+            echo json_encode([
+                "success" => false,
+                "error"   => $failedList[0]['error'] ?? 'SMTP dispatch failed.',
+                "sent"    => $sentCount,
+                "failed"  => $failedList
+            ]);
+        } else {
+            echo json_encode([
+                "success" => true,
+                "sent"    => $sentCount,
+                "failed"  => $failedList
+            ]);
+        }
+    }
     exit;
 } else {
     // Single email request (backward compatible)
@@ -516,16 +553,25 @@ if (!empty($emails) && is_array($emails)) {
         exit;
     }
     
-    // Respond to browser instantly (<30ms)
-    send_instant_success_response();
+    if (!$isSync) {
+        // Respond to browser instantly (<30ms)
+        send_instant_success_response();
+    }
     
-    // Background execution: track & send email
+    // Background/sync execution: track & send email
     track_email_execution($input, $config, $email);
     
     try {
         send_smtp_email($to, $cc, $subject, $html, $email, $appPassword, $attachment, $filename, $from_name, $attachments);
+        if ($isSync) {
+            echo json_encode(["success" => true, "sent" => 1]);
+        }
     } catch (Exception $e) {
         error_log("Single SMTP Error: " . $e->getMessage());
+        if ($isSync) {
+            http_response_code(500);
+            echo json_encode(["success" => false, "error" => $e->getMessage()]);
+        }
     }
     exit;
 }
