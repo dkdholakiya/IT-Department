@@ -406,7 +406,7 @@ function switchDeptTab(dept) {
     renderDeptPresets(dept);
 
     if (typeof facultyData !== "undefined") {
-        const adminMember = facultyData.find(m => m.id === (dept === "CE" ? "admince" : "adminit") && (m.driveLink || "").trim() !== "") 
+        const adminMember = facultyData.find(m => m.id === (dept === "CE" ? "admince" : "adminit") && (m.driveLink || "").trim() !== "")
             || facultyData.find(m => m.id === "dc" && (m.driveLink || "").trim() !== "");
         if (adminMember && (adminMember.driveLink || "").trim() !== "") {
             const inputEl = document.getElementById("folder-id-input");
@@ -968,7 +968,7 @@ async function startScan() {
 
             scannedFoldersData.push(classData);
 
-            const activitiesSummary = classData.activities.map(a => 
+            const activitiesSummary = classData.activities.map(a =>
                 `${a.name}: ${a.files.length === 0 ? "Empty" : a.files.length + " Files"}`
             ).join(' | ') || 'No Activities';
 
@@ -1045,10 +1045,10 @@ function renderClassResult(className, activities) {
     let activitiesHtml = '<div class="activity-tree-list mt-3 space-y-2 border-t border-black/5 dark:border-white/10 pt-2.5">';
     activities.forEach(activity => {
         const isActEmpty = activity.files.length === 0;
-        const statusBadge = isActEmpty 
-            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">Empty</span>' 
+        const statusBadge = isActEmpty
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">Empty</span>'
             : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">${activity.files.length} doc(s)</span>`;
-        
+
         activitiesHtml += `
             <div class="activity-item p-2 rounded-xl bg-black/5 dark:bg-white/5 text-xs">
                 <div class="flex items-center justify-between gap-2">
@@ -1066,7 +1066,7 @@ function renderClassResult(className, activities) {
                     </div>
                 </div>
         `;
-        
+
         if (activity.files.length > 0) {
             activitiesHtml += '<div class="activity-file-list mt-1.5 pl-3 border-l-2 border-emerald-500/30 space-y-1">';
             activity.files.forEach(file => {
@@ -1176,7 +1176,7 @@ function downloadExcelReport() {
         if (filledAct === 0) statusLabel = "🔴 EMPTY";
         else if (emptyAct > 0) statusLabel = "🟡 PARTIAL";
 
-        const detailSummary = classFolder.activities.map(a => 
+        const detailSummary = classFolder.activities.map(a =>
             `${a.name}: ${a.files.length === 0 ? "🔴 Empty" : "🟢 " + a.files.length + " Docs"}`
         ).join(' | ') || 'No Activities';
 
@@ -1208,7 +1208,7 @@ function downloadExcelReport() {
         const pathParts = classFolder.name.split(" > ");
         const baseName = pathParts[pathParts.length - 1] || classFolder.name;
         const sheetName = getUniqueSheetName(baseName, existingNames);
-        
+
         const folderRows = [];
 
         const totalAct = classFolder.activities.length;
@@ -1393,8 +1393,8 @@ function initFacultySearch() {
 
         facultyDropdownList.classList.remove("show");
 
-        const isCe = (member.initials === "DRC" || member.name.includes("Dhaval Chandarana")) 
-            ? (localStorage.getItem("portal_dept") === "CE") 
+        const isCe = (member.initials === "DRC" || member.name.includes("Dhaval Chandarana"))
+            ? (localStorage.getItem("portal_dept") === "CE")
             : (member.department === "Computer Engineering");
         document.title = isCe ? "Drive Folder Scanner — CE Department" : "Drive Folder Scanner — IT Department";
     }
@@ -1414,17 +1414,17 @@ function initFacultySearch() {
         }
 
         const valLower = val.toLowerCase();
-        const match = facultyData.find(m => 
-            (m.name || '').toLowerCase() === valLower || 
-            (m.initials || '').toLowerCase() === valLower || 
+        const match = facultyData.find(m =>
+            (m.name || '').toLowerCase() === valLower ||
+            (m.initials || '').toLowerCase() === valLower ||
             (m.email || '').toLowerCase() === valLower
         );
         if (match) {
             selectFaculty(match);
         } else {
-            const partialMatches = facultyData.filter(m => 
-                (m.name || '').toLowerCase().includes(valLower) || 
-                (m.initials || '').toLowerCase().includes(valLower) || 
+            const partialMatches = facultyData.filter(m =>
+                (m.name || '').toLowerCase().includes(valLower) ||
+                (m.initials || '').toLowerCase().includes(valLower) ||
                 (m.email || '').toLowerCase().includes(valLower)
             );
             if (partialMatches.length === 1) {
@@ -1554,7 +1554,7 @@ function initCCEmailsSearch() {
         }
     });
 
-    filterCCEmails = function() {
+    filterCCEmails = function () {
         if (typeof facultyData === 'undefined') return;
         const query = ccSearch.value.toLowerCase().replace("prof.", "").replace("mr.", "").replace("dr.", "").trim();
         const available = facultyData.filter(member => !selectedCCEmails.includes(member.email));
@@ -1614,7 +1614,7 @@ function getMemberDepartment() {
         const preparedByVal = (document.getElementById("preparedBy") ? document.getElementById("preparedBy").value : "").toLowerCase().trim();
         const facSearchVal = (document.getElementById("facultySearch") ? document.getElementById("facultySearch").value : "").toLowerCase().trim();
 
-        member = facultyData.find(m => 
+        member = facultyData.find(m =>
             (facEmailVal && (m.email || '').toLowerCase() === facEmailVal) ||
             (preparedByVal && (m.name || '').toLowerCase() === preparedByVal) ||
             (facSearchVal && (m.name || '').toLowerCase().includes(facSearchVal))
@@ -1636,11 +1636,195 @@ function getMemberDepartment() {
     return (localStorage.getItem("portal_dept") === "CE") ? "CE" : "IT";
 }
 
+/**
+ * Shared async helper to build and send the email report for the current scan.
+ * Reused by both manual "Send Report via Email" button and Batch Auto-Scan.
+ */
+async function sendCurrentScanEmailAsync(overrideMember = null) {
+    const preparedByEl = document.getElementById("preparedBy");
+    const preparedBy = overrideMember ? overrideMember.name : (preparedByEl ? preparedByEl.value : "");
+    if (!preparedBy) {
+        return { success: false, error: "No faculty selected" };
+    }
+    if (reportData.length === 0) {
+        return { success: false, error: "No scan data available" };
+    }
+
+    const activeDept = overrideMember
+        ? ((overrideMember.department || "").includes("Computer") || (overrideMember.department || "").includes("CE") ? "CE" : "IT")
+        : getMemberDepartment();
+    const isCe = (activeDept === "CE");
+
+    let tableRowsHtml = "";
+    let index = 0;
+    let totalFolders = 0;
+    let emptyFolders = 0;
+    let nonEmptyFolders = 0;
+    let totalDocs = 0;
+
+    scannedFoldersData.forEach(classFolder => {
+        const pathParts = classFolder.name.split(" > ");
+        const classBaseName = pathParts[pathParts.length - 1] || classFolder.name;
+
+        classFolder.activities.forEach(activity => {
+            index++;
+            totalFolders++;
+
+            const bg = index % 2 === 0 ? '#ffffff' : '#f8fafc';
+            const isActEmpty = activity.files.length === 0;
+            const statusColor = isActEmpty ? "#ef4444" : "#10b981";
+            const statusBg = isActEmpty ? "rgba(239, 68, 68, 0.08)" : "rgba(16, 185, 129, 0.08)";
+            const statusText = isActEmpty ? "EMPTY" : "HAS FILES";
+
+            if (isActEmpty) {
+                emptyFolders++;
+            } else {
+                nonEmptyFolders++;
+            }
+
+            const fileCount = activity.files.length;
+            totalDocs += fileCount;
+
+            const filesListStr = activity.files.map(f => f.name).join(', ') || '-';
+            const displayName = `${classBaseName} > ${activity.name}`;
+
+            tableRowsHtml += `
+                <tr style="background-color: ${bg};">
+                    <td style="padding: 12px 14px; text-align: center; border: 1px solid rgba(0,0,0,0.08); font-size: 13px; color: #64748b; font-family: 'Playfair Display', serif;">${index}</td>
+                    <td style="padding: 12px 14px; border: 1px solid rgba(0,0,0,0.08); font-size: 13.5px; font-weight: 600; color: #0f172a; font-family: 'Playfair Display', serif;">${displayName}</td>
+                    <td style="padding: 12px 14px; text-align: center; border: 1px solid rgba(0,0,0,0.08); font-size: 12px; font-family: 'Playfair Display', serif;">
+                        <span style="display: inline-block; padding: 4px 10px; font-weight: 700; border-radius: 50px; background-color: ${statusBg}; color: ${statusColor}; text-transform: uppercase; letter-spacing: 0.5px; font-family: 'Playfair Display', serif;">${statusText}</span>
+                    </td>
+                    <td style="padding: 12px 14px; text-align: center; border: 1px solid rgba(0,0,0,0.08); font-size: 13.5px; font-weight: bold; color: #1e293b; font-family: 'Playfair Display', serif;">${fileCount}</td>
+                    <td style="padding: 12px 14px; border: 1px solid rgba(0,0,0,0.08); font-size: 13px; color: #475569; word-break: break-all; font-family: 'Playfair Display', serif;">${filesListStr}</td>
+                </tr>
+            `;
+        });
+    });
+
+    const facultyEmailEl = document.getElementById("facultyEmail");
+    const recipientEmail = (overrideMember && overrideMember.email)
+        ? overrideMember.email
+        : ((facultyEmailEl ? facultyEmailEl.value : "") || (isCe ? "admincecse@gmiu.edu.in" : "adminit@gmiu.edu.in"));
+
+    const rawGreeting = overrideMember ? overrideMember.name : (selectedFaculty ? selectedFaculty.name : preparedBy);
+    let formattedGreeting = rawGreeting ? rawGreeting.trim() : "Faculty Member";
+    if (!/^(Prof\.|Dr\.|Mr\.|Ms\.|Mrs\.)/i.test(formattedGreeting)) {
+        formattedGreeting = "Prof. " + formattedGreeting;
+    }
+
+    const folderMentionText = scannedRootFolderName ? ` for <strong>${scannedRootFolderName}</strong>` : ``;
+    const emailSubject = `Google Drive Folder Scan Report` + (scannedRootFolderName ? ` - ${scannedRootFolderName}` : ``);
+
+    const emailHtml = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <style>
+                body, table, td, th, div, span, p, a, h1, h2 { font-family: ${window.PORTAL_FONT_FAMILY || "'PT Serif', Georgia, serif"} !important; }
+                body { background-color: #f8fafc; margin: 0; padding: 0; color: #334155; }
+                .email-container { max-width: 800px; margin: 20px auto; background: #ffffff; border-radius: 12px; border: 1px solid #cbd5e1; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+                .header-banner { background: linear-gradient(135deg, #0b1530 0%, #0d1b38 100%); padding: 28px 24px; text-align: center; color: #ffffff; border-bottom: 4px solid #10b981; }
+                .header-banner h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
+                .content-body { padding: 32px 30px; }
+                .greeting { font-size: 19px; font-weight: 600; color: #0b1530; margin-bottom: 18px; }
+                .message { font-size: 16.5px; line-height: 1.7; color: #475569; margin-bottom: 28px; }
+                .metrics-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center; width: 25%; }
+                .metrics-num { font-size: 20px; font-weight: 700; color: #1e293b; margin-top: 4px; }
+                .metrics-label { font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+                .results-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+                .results-table th { background-color: #f1f5f9; color: #475569; padding: 10px 12px; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid #cbd5e1; }
+                .footer-container { background-color: #f8fafc; padding: 24px 24px; border-top: 1px solid #cbd5e1; text-align: center; font-size: 14px; color: #64748b; line-height: 1.5; }
+            </style>
+        </head>
+        <body>
+            <div class="email-container">
+                <div class="header-banner">
+                    <h1>Google Drive Folder Scan Report</h1>
+                    ${scannedRootFolderName ? `<div style="font-size: 14px; margin-top: 6px; opacity: 0.85; font-weight: 500;">Scanned Directory: ${scannedRootFolderName}</div>` : ''}
+                </div>
+                <div class="content-body">
+                    <div class="greeting">Dear ${formattedGreeting},</div>
+                    <div class="message">
+                        Please find the details of the latest <strong>Google Drive Folder Scan Report</strong>${folderMentionText} below, prepared by <strong>Mr. Dev K Dholakiya</strong>.<br><br>
+                        Please upload the pending documents to the Google Drive as soon as possible.
+                    </div>
+                    
+                    <h2 style="font-size: 16px; color: #0b1530; margin: 0 0 12px; border-left: 4px solid #10b981; padding-left: 8px; line-height: 1.2;">Scan Summary Metrics</h2>
+                    <table style="width: 100%; border-collapse: separate; border-spacing: 10px 0; margin-bottom: 30px;">
+                        <tr>
+                            <td class="metrics-card" style="border-top: 4px solid #fbbf24;">
+                                <div class="metrics-label">Folders Scanned</div>
+                                <div class="metrics-num">${totalFolders}</div>
+                            </td>
+                            <td class="metrics-card" style="border-top: 4px solid #3b82f6;">
+                                <div class="metrics-label">Total Documents</div>
+                                <div class="metrics-num">${totalDocs}</div>
+                            </td>
+                            <td class="metrics-card" style="border-top: 4px solid #10b981;">
+                                <div class="metrics-label">Non-Empty</div>
+                                <div class="metrics-num">${nonEmptyFolders}</div>
+                            </td>
+                            <td class="metrics-card" style="border-top: 4px solid #ef4444;">
+                                <div class="metrics-label">Empty</div>
+                                <div class="metrics-num">${emptyFolders}</div>
+                            </td>
+                        </tr>
+                    </table>
+                    
+                    <h2 style="font-size: 16px; color: #0b1530; margin: 24px 0 12px; border-left: 4px solid #10b981; padding-left: 8px; line-height: 1.2;">Scanned Folders List</h2>
+                    <div style="overflow-x: auto;">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    <th style="width: 40px;">#</th>
+                                    <th>Folder Name</th>
+                                    <th style="width: 100px;">Status</th>
+                                    <th style="width: 80px;">Files</th>
+                                    <th>File Names</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${tableRowsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="footer-container">
+                    <p style="margin: 0; font-size: 14px; color: #64748b;">THIS EMAIL WAS AUTOMATICALLY GENERATED BY THE <br><a href="https://engineering.gt.tc/" target="_blank" style="color: #2563eb; font-weight: 700;">ENGINEERING DEPT CE & IT</a>.</p>
+                    <p style="margin: 4px 0 0 0; font-size: 13px; color: #94a3b8;">&copy; 2026 ALL RIGHTS RESERVED.</p>
+                </div>
+            </div>
+        </body>
+        </html>
+    `;
+
+    const emailEndpoint = (window.APP_BASE_URL ? window.APP_BASE_URL.replace(/\/?$/, '/') : './') + 'send-email';
+    const response = await fetch(emailEndpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            to: recipientEmail,
+            cc: selectedCCEmails,
+            subject: emailSubject,
+            html: emailHtml,
+            dept: activeDept
+        })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+        throw new Error(data.error || `HTTP error ${response.status}`);
+    }
+    return { success: true, recipientEmail };
+}
+
 function initEmailSend() {
     const sendBtn = document.getElementById("sendBtn");
     if (!sendBtn) return;
 
-    sendBtn.addEventListener("click", function () {
+    sendBtn.addEventListener("click", async function () {
         const preparedByEl = document.getElementById("preparedBy");
         const preparedBy = preparedByEl ? preparedByEl.value : "";
         if (!preparedBy) {
@@ -1667,187 +1851,27 @@ function initEmailSend() {
             <span>Sending Report...</span>
         `;
 
-        const activeDept = getMemberDepartment();
-        const isCe = (activeDept === "CE");
+        try {
+            await sendCurrentScanEmailAsync();
+            // Also persist manual scan+email summary to date-wise JSON
+            const facultyObj = selectedFaculty || (typeof facultyData !== 'undefined' ? facultyData.find(m => m.name === preparedBy) : null) || {
+                id: '',
+                name: preparedBy,
+                email: (document.getElementById("facultyEmail") || {}).value || '',
+                department: getMemberDepartment(),
+                initials: ''
+            };
+            await savePersonSummaryToJson(facultyObj, true, 'Sent').catch(() => { });
 
-        let tableRowsHtml = "";
-        let index = 0;
-        let totalFolders = 0;
-        let emptyFolders = 0;
-        let nonEmptyFolders = 0;
-        let totalDocs = 0;
-
-        scannedFoldersData.forEach(classFolder => {
-            const pathParts = classFolder.name.split(" > ");
-            const classBaseName = pathParts[pathParts.length - 1] || classFolder.name;
-
-            classFolder.activities.forEach(activity => {
-                index++;
-                totalFolders++;
-
-                const bg = index % 2 === 0 ? '#ffffff' : '#f8fafc';
-                const isActEmpty = activity.files.length === 0;
-                const statusColor = isActEmpty ? "#ef4444" : "#10b981";
-                const statusBg = isActEmpty ? "rgba(239, 68, 68, 0.08)" : "rgba(16, 185, 129, 0.08)";
-                const statusText = isActEmpty ? "EMPTY" : "HAS FILES";
-
-                if (isActEmpty) {
-                    emptyFolders++;
-                } else {
-                    nonEmptyFolders++;
-                }
-
-                const fileCount = activity.files.length;
-                totalDocs += fileCount;
-
-                const filesListStr = activity.files.map(f => f.name).join(', ') || '-';
-                const displayName = `${classBaseName} > ${activity.name}`;
-
-                tableRowsHtml += `
-                    <tr style="background-color: ${bg};">
-                        <td style="padding: 12px 14px; text-align: center; border: 1px solid rgba(0,0,0,0.08); font-size: 13px; color: #64748b; font-family: 'Playfair Display', serif;">${index}</td>
-                        <td style="padding: 12px 14px; border: 1px solid rgba(0,0,0,0.08); font-size: 13.5px; font-weight: 600; color: #0f172a; font-family: 'Playfair Display', serif;">${displayName}</td>
-                        <td style="padding: 12px 14px; text-align: center; border: 1px solid rgba(0,0,0,0.08); font-size: 12px; font-family: 'Playfair Display', serif;">
-                            <span style="display: inline-block; padding: 4px 10px; font-weight: 700; border-radius: 50px; background-color: ${statusBg}; color: ${statusColor}; text-transform: uppercase; letter-spacing: 0.5px; font-family: 'Playfair Display', serif;">${statusText}</span>
-                        </td>
-                        <td style="padding: 12px 14px; text-align: center; border: 1px solid rgba(0,0,0,0.08); font-size: 13.5px; font-weight: bold; color: #1e293b; font-family: 'Playfair Display', serif;">${fileCount}</td>
-                        <td style="padding: 12px 14px; border: 1px solid rgba(0,0,0,0.08); font-size: 13px; color: #475569; word-break: break-all; font-family: 'Playfair Display', serif;">${filesListStr}</td>
-                    </tr>
-                `;
-            });
-        });
-
-        const facultyEmailEl = document.getElementById("facultyEmail");
-        const recipientEmail = (facultyEmailEl ? facultyEmailEl.value : "") || (isCe ? "admincecse@gmiu.edu.in" : "adminit@gmiu.edu.in");
-
-        const rawGreeting = selectedFaculty ? selectedFaculty.name : preparedBy;
-        let formattedGreeting = rawGreeting ? rawGreeting.trim() : "Faculty Member";
-        if (!/^(Prof\.|Dr\.|Mr\.|Ms\.|Mrs\.)/i.test(formattedGreeting)) {
-            formattedGreeting = "Prof. " + formattedGreeting;
-        }
-
-        const folderMentionText = scannedRootFolderName ? ` for <strong>${scannedRootFolderName}</strong>` : ``;
-        const emailSubject = `Google Drive Folder Scan Report` + (scannedRootFolderName ? ` - ${scannedRootFolderName}` : ``);
-
-        const emailHtml = `
-            <!DOCTYPE html>
-            <html>
-            <head>
-                <meta charset="utf-8">
-                <meta name="viewport" content="width=device-width, initial-scale=1.0">
-                <style>
-                    body, table, td, th, div, span, p, a, h1, h2 { font-family: ${window.PORTAL_FONT_FAMILY || "'PT Serif', Georgia, serif"} !important; }
-                    body { background-color: #f8fafc; margin: 0; padding: 0; color: #334155; }
-                    .email-container { max-width: 800px; margin: 20px auto; background: #ffffff; border-radius: 12px; border: 1px solid #cbd5e1; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
-                    .header-banner { background: linear-gradient(135deg, #0b1530 0%, #0d1b38 100%); padding: 28px 24px; text-align: center; color: #ffffff; border-bottom: 4px solid #10b981; }
-                    .header-banner h1 { margin: 0; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
-                    .content-body { padding: 32px 30px; }
-                    .greeting { font-size: 19px; font-weight: 600; color: #0b1530; margin-bottom: 18px; }
-                    .message { font-size: 16.5px; line-height: 1.7; color: #475569; margin-bottom: 28px; }
-                    .metrics-card { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; text-align: center; width: 25%; }
-                    .metrics-num { font-size: 20px; font-weight: 700; color: #1e293b; margin-top: 4px; }
-                    .metrics-label { font-size: 10px; color: #64748b; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
-                    .results-table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-                    .results-table th { background-color: #f1f5f9; color: #475569; padding: 10px 12px; font-weight: 700; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border: 1px solid #cbd5e1; }
-                    .footer-container { background-color: #f8fafc; padding: 24px 24px; border-top: 1px solid #cbd5e1; text-align: center; font-size: 14px; color: #64748b; line-height: 1.5; }
-                </style>
-            </head>
-            <body>
-                <div class="email-container">
-                    <div class="header-banner">
-                        <h1>Google Drive Folder Scan Report</h1>
-                        ${scannedRootFolderName ? `<div style="font-size: 14px; margin-top: 6px; opacity: 0.85; font-weight: 500;">Scanned Directory: ${scannedRootFolderName}</div>` : ''}
-                    </div>
-                    <div class="content-body">
-                        <div class="greeting">Dear ${formattedGreeting},</div>
-                        <div class="message">
-                            Please find the details of the latest <strong>Google Drive Folder Scan Report</strong>${folderMentionText} below, prepared by <strong>Mr. Dev K Dholakiya</strong>.<br><br>
-                            Please upload the pending documents to the Google Drive as soon as possible.
-                        </div>
-                        
-                        <h2 style="font-size: 16px; color: #0b1530; margin: 0 0 12px; border-left: 4px solid #10b981; padding-left: 8px; line-height: 1.2;">Scan Summary Metrics</h2>
-                        <table style="width: 100%; border-collapse: separate; border-spacing: 10px 0; margin-bottom: 30px;">
-                            <tr>
-                                <td class="metrics-card" style="border-top: 4px solid #fbbf24;">
-                                    <div class="metrics-label">Folders Scanned</div>
-                                    <div class="metrics-num">${totalFolders}</div>
-                                </td>
-                                <td class="metrics-card" style="border-top: 4px solid #3b82f6;">
-                                    <div class="metrics-label">Total Documents</div>
-                                    <div class="metrics-num">${totalDocs}</div>
-                                </td>
-                                <td class="metrics-card" style="border-top: 4px solid #10b981;">
-                                    <div class="metrics-label">Non-Empty</div>
-                                    <div class="metrics-num">${nonEmptyFolders}</div>
-                                </td>
-                                <td class="metrics-card" style="border-top: 4px solid #ef4444;">
-                                    <div class="metrics-label">Empty</div>
-                                    <div class="metrics-num">${emptyFolders}</div>
-                                </td>
-                            </tr>
-                        </table>
-                        
-                        <h2 style="font-size: 16px; color: #0b1530; margin: 24px 0 12px; border-left: 4px solid #10b981; padding-left: 8px; line-height: 1.2;">Scanned Folders List</h2>
-                        <div style="overflow-x: auto;">
-                            <table class="results-table">
-                                <thead>
-                                    <tr>
-                                        <th style="width: 40px;">#</th>
-                                        <th>Folder Name</th>
-                                        <th style="width: 100px;">Status</th>
-                                        <th style="width: 80px;">Files</th>
-                                        <th>File Names</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    ${tableRowsHtml}
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="footer-container">
-                        <p style="margin: 0; font-size: 14px; color: #64748b;">THIS EMAIL WAS AUTOMATICALLY GENERATED BY THE <br><a href="https://engineering.gt.tc/" target="_blank" style="color: #2563eb; font-weight: 700;">ENGINEERING DEPT CE & IT</a>.</p>
-                        <p style="margin: 4px 0 0 0; font-size: 13px; color: #94a3b8;">&copy; 2026 ALL RIGHTS RESERVED.</p>
-                    </div>
-                </div>
-            </body>
-            </html>
-        `;
-
-        const emailEndpoint = (window.APP_BASE_URL ? window.APP_BASE_URL.replace(/\/?$/, '/') : './') + 'send-email';
-
-        fetch(emailEndpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                to: recipientEmail,
-                cc: selectedCCEmails,
-                subject: emailSubject,
-                html: emailHtml,
-                dept: activeDept
-            })
-        })
-        .then(response => response.json().then(data => {
-            if (!response.ok) {
-                throw new Error(data.error || `HTTP error ${response.status}`);
-            }
-            return data;
-        }))
-        .then(data => {
-            if (data.success) {
-                sendBtn.innerHTML = `
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                        <polyline points="20 6 9 17 4 12"/>
-                    </svg>
-                    <span>Sent Successfully!</span>
-                `;
-                sendBtn.style.background = "linear-gradient(135deg, #10b981 0%, #059669 100%)";
-                if (window.showPortalToast) window.showPortalToast('Report Emailed Successfully!', 'success');
-            } else {
-                throw new Error(data.error || 'Server reported error');
-            }
-        })
-        .catch(err => {
+            sendBtn.innerHTML = `
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                <span>Sent Successfully!</span>
+            `;
+            sendBtn.style.background = "linear-gradient(135deg, #10b981 0%, #059669 100%)";
+            if (window.showPortalToast) window.showPortalToast('Report Emailed & Saved!', 'success');
+        } catch (err) {
             console.error('Email send failed:', err);
             if (window.showPortalToast) window.showPortalToast('Email dispatch failed: ' + err.message, 'error');
             sendBtn.innerHTML = `
@@ -1857,8 +1881,7 @@ function initEmailSend() {
                 <span>Send Failed</span>
             `;
             sendBtn.style.background = "linear-gradient(135deg, #ef4444 0%, #991b1b 100%)";
-        })
-        .finally(() => {
+        } finally {
             setTimeout(() => {
                 sendBtn.style.pointerEvents = "auto";
                 sendBtn.style.background = "";
@@ -1870,7 +1893,7 @@ function initEmailSend() {
                     <span>Send Report via Email</span>
                 `;
             }, 4000);
-        });
+        }
     });
 }
 
@@ -1908,6 +1931,276 @@ window.filterModalDriveLinks = filterModalDriveLinks;
 window.selectModalDriveLink = selectModalDriveLink;
 window.openScanConsoleModal = openScanConsoleModal;
 window.closeScanConsoleModal = closeScanConsoleModal;
+
+// -------------------------------------------------------------
+// Batch Auto-Scan, Email, Date-Wise JSON Save & PDF/Excel Export
+// -------------------------------------------------------------
+let _batchStopRequested = false;
+let _batchResultsSummary = [];
+
+function getTodayIsoDate() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+}
+
+function buildCurrentScanSummaryPayload(member, emailSent, emailStatus) {
+    let totalFolders = 0;
+    let totalDocs = 0;
+    let nonEmptyFolders = 0;
+    let emptyFolders = 0;
+    const details = [];
+
+    (scannedFoldersData || []).forEach(classFolder => {
+        const pathParts = (classFolder.name || '').split(' > ');
+        const classBaseName = pathParts[pathParts.length - 1] || classFolder.name;
+        (classFolder.activities || []).forEach(activity => {
+            totalFolders++;
+            const files = activity.files || [];
+            const isEmpty = files.length === 0;
+            if (isEmpty) emptyFolders++; else nonEmptyFolders++;
+            totalDocs += files.length;
+            details.push({
+                className: classBaseName,
+                activityName: activity.name,
+                status: isEmpty ? 'EMPTY' : 'HAS FILES',
+                fileCount: files.length,
+                files: files.map(f => f.name)
+            });
+        });
+    });
+
+    const today = getTodayIsoDate();
+    const nowTime = new Date().toTimeString().slice(0, 8);
+    const deptRaw = member?.department || getMemberDepartment();
+    const deptNorm = /computer|\bce\b/i.test(deptRaw) ? 'CE' : (/information|\bit\b/i.test(deptRaw) ? 'IT' : deptRaw);
+    const folderInput = document.getElementById('folder-id-input');
+    const folderId = extractFolderId(folderInput ? folderInput.value : (member?.driveLink || ''));
+
+    return {
+        scanDate: today,
+        scannedAt: `${today} ${nowTime}`,
+        facultyId: member?.id || '',
+        facultyName: member?.name || 'Unknown Faculty',
+        initials: member?.initials || '',
+        email: member?.email || '',
+        department: deptNorm,
+        folderId: folderId || '',
+        folderName: scannedRootFolderName || '',
+        totalFolders,
+        totalDocs,
+        nonEmptyFolders,
+        emptyFolders,
+        emailSent: !!emailSent,
+        emailStatus: emailStatus || (emailSent ? 'Sent' : 'Not Sent'),
+        details
+    };
+}
+
+async function savePersonSummaryToJson(member, emailSent, emailStatus) {
+    const payload = buildCurrentScanSummaryPayload(member, emailSent, emailStatus);
+    const apiUrl = (window.APP_BASE_URL ? window.APP_BASE_URL.replace(/\/?$/, '/') : './') + 'api/ctldrive-records';
+    const res = await fetch(apiUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to save JSON summary');
+    }
+    return payload;
+}
+
+function stopBatchAutoScan() {
+    _batchStopRequested = true;
+    const stopBtn = document.getElementById('batch-stop-btn');
+    if (stopBtn) stopBtn.disabled = true;
+    logConsole('⏹️ Stop requested. Finishing current faculty before halting...', 'warn');
+}
+
+async function startBatchAutoScan() {
+    if (typeof gapi === 'undefined' || !gapi.client || !gapi.client.getToken()) {
+        alert('Please click "Authorize & Connect" to log in to Google Drive first.');
+        return;
+    }
+    if (typeof facultyData === 'undefined') {
+        alert('facultyData.js is not loaded.');
+        return;
+    }
+
+    const deptScope = (document.getElementById('batch-dept-select') || {}).value || 'IT';
+    const queue = facultyData.filter(m => {
+        if (!m || !(m.driveLink || '').trim()) return false;
+        if (m.id === 'adminit' || m.id === 'admince') return false;
+        if (deptScope === 'ALL') return true;
+        const d = m.department || '';
+        if (deptScope === 'IT') return d === 'Information Technology' || d.includes('IT');
+        return d === 'Computer Engineering' || d.includes('CE');
+    });
+
+    if (queue.length === 0) {
+        alert(`No faculty members with Drive links found for ${deptScope}.`);
+        return;
+    }
+
+    _batchStopRequested = false;
+    _batchResultsSummary = [];
+
+    const startBtn = document.getElementById('batch-start-btn');
+    const stopBtn = document.getElementById('batch-stop-btn');
+    const progWrap = document.getElementById('batch-progress-wrap');
+    const progLabel = document.getElementById('batch-progress-label');
+    const progCount = document.getElementById('batch-progress-count');
+    const progBar = document.getElementById('batch-progress-bar');
+    const completeBanner = document.getElementById('batch-complete-banner');
+
+    if (startBtn) startBtn.disabled = true;
+    if (stopBtn) { stopBtn.style.display = 'inline-flex'; stopBtn.disabled = false; }
+    if (progWrap) progWrap.style.display = 'block';
+    if (completeBanner) completeBanner.style.display = 'none';
+
+    for (let i = 0; i < queue.length; i++) {
+        if (_batchStopRequested) break;
+        const member = queue[i];
+        const stepNum = i + 1;
+
+        if (progLabel) progLabel.textContent = `Scanning ${member.name}...`;
+        if (progCount) progCount.textContent = `${stepNum}/${queue.length}`;
+        if (progBar) progBar.style.width = `${Math.round((i / queue.length) * 100)}%`;
+
+        // Populate UI fields for this faculty member
+        const inputEl = document.getElementById('folder-id-input');
+        if (inputEl) inputEl.value = member.driveLink.trim();
+        if (document.getElementById('facultySearch')) document.getElementById('facultySearch').value = member.name;
+        if (document.getElementById('preparedBy')) document.getElementById('preparedBy').value = member.name;
+        if (document.getElementById('facultyEmail')) document.getElementById('facultyEmail').value = member.email || '';
+        if (document.getElementById('facultyPhone')) document.getElementById('facultyPhone').value = member.phone ? '+91 ' + member.phone : '';
+        selectedFaculty = member;
+
+        // 1. Scan folder
+        await startScan();
+
+        // 2. Send email
+        let emailSent = false;
+        let emailStatus = 'Skipped';
+        if (reportData.length > 0 && member.email) {
+            if (progLabel) progLabel.textContent = `Sending email to ${member.email}...`;
+            try {
+                await sendCurrentScanEmailAsync(member);
+                emailSent = true;
+                emailStatus = 'Sent';
+            } catch (e) {
+                emailSent = false;
+                emailStatus = 'Failed: ' + e.message;
+                logConsole(`⚠️ Email failed for ${member.name}: ${e.message}`, 'warn');
+            }
+        }
+
+        // 3. Save date-wise JSON summary
+        if (progLabel) progLabel.textContent = `Saving JSON summary for ${member.name}...`;
+        try {
+            const saved = await savePersonSummaryToJson(member, emailSent, emailStatus);
+            _batchResultsSummary.push(saved);
+        } catch (e) {
+            logConsole(`⚠️ JSON save failed for ${member.name}: ${e.message}`, 'warn');
+        }
+
+        if (progBar) progBar.style.width = `${Math.round((stepNum / queue.length) * 100)}%`;
+    }
+
+    if (startBtn) startBtn.disabled = false;
+    if (stopBtn) stopBtn.style.display = 'none';
+
+    if (!_batchStopRequested) {
+        if (progLabel) progLabel.textContent = `Completed all ${queue.length} faculty members!`;
+        if (completeBanner) completeBanner.style.display = 'flex';
+        if (window.showPortalToast) {
+            window.showPortalToast(`Batch complete! ${_batchResultsSummary.length} summaries saved to JSON.`, 'success');
+        }
+    } else {
+        if (progLabel) progLabel.textContent = `Stopped at ${_batchResultsSummary.length} of ${queue.length}.`;
+    }
+}
+
+function exportBatchSummary(mode = 'both') {
+    if (!_batchResultsSummary || _batchResultsSummary.length === 0) {
+        alert('No batch scan results to export.');
+        return;
+    }
+    const today = getTodayIsoDate();
+
+    if ((mode === 'excel' || mode === 'both') && typeof XLSX !== 'undefined') {
+        const rows = _batchResultsSummary.map((r, idx) => ({
+            '#': idx + 1,
+            'Date': r.scanDate,
+            'Faculty Name': r.facultyName,
+            'Department': r.department,
+            'Email': r.email,
+            'Folder Name': r.folderName,
+            'Total Folders': r.totalFolders,
+            'Total Docs': r.totalDocs,
+            'Non-Empty': r.nonEmptyFolders,
+            'Empty': r.emptyFolders
+        }));
+        const ws = XLSX.utils.json_to_sheet(rows);
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, 'Batch Scan Summary');
+        XLSX.writeFile(wb, `CTLDrive_Batch_Summary_${today}.xlsx`);
+    }
+
+    if ((mode === 'pdf' || mode === 'both') && typeof html2pdf !== 'undefined') {
+        const rowsHtml = _batchResultsSummary.map((r, idx) => `
+            <tr>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${idx + 1}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;">${r.scanDate}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;font-weight:600;">${r.facultyName}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${r.department}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${r.totalFolders}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#059669;font-weight:700;">${r.nonEmptyFolders}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#dc2626;font-weight:700;">${r.emptyFolders}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${r.totalDocs}</td>
+            </tr>
+        `).join('');
+
+        const container = document.createElement('div');
+        container.innerHTML = `
+            <div style="font-family:Arial,sans-serif;padding:16px;color:#0f172a;">
+                <h2 style="margin:0 0 4px;">CTL Drive — Batch Folder Scan Summary</h2>
+                <p style="margin:0 0 12px;font-size:12px;color:#475569;">Date: ${today} | Total Faculty: ${_batchResultsSummary.length}</p>
+                <table style="width:100%;border-collapse:collapse;font-size:11px;">
+                    <thead>
+                        <tr style="background:#f1f5f9;">
+                            <th style="padding:6px;border:1px solid #cbd5e1;">#</th>
+                            <th style="padding:6px;border:1px solid #cbd5e1;">Date</th>
+                            <th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">Faculty</th>
+                            <th style="padding:6px;border:1px solid #cbd5e1;">Dept</th>
+                            <th style="padding:6px;border:1px solid #cbd5e1;">Folders</th>
+                            <th style="padding:6px;border:1px solid #cbd5e1;">Non-Empty</th>
+                            <th style="padding:6px;border:1px solid #cbd5e1;">Empty</th>
+                            <th style="padding:6px;border:1px solid #cbd5e1;">Docs</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml}</tbody>
+                </table>
+            </div>
+        `;
+        html2pdf().set({
+            margin: 8,
+            filename: `CTLDrive_Batch_Summary_${today}.pdf`,
+            image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2 },
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        }).from(container).save();
+    }
+}
+
+window.startBatchAutoScan = startBatchAutoScan;
+window.stopBatchAutoScan = stopBatchAutoScan;
+window.exportBatchSummary = exportBatchSummary;
+window.savePersonSummaryToJson = savePersonSummaryToJson;
 
 // -------------------------------------------------------------
 // DOM Ready Initialization

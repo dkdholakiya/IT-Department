@@ -79,6 +79,11 @@ $r->addRoute('GET', '/ctlactivity.php', 'CtlActivityController@index');
 
 $r->addRoute('GET', '/ctldrive', 'CtlDriveController@index');
 $r->addRoute('GET', '/ctldrive.php', 'CtlDriveController@index');
+$r->addRoute('GET', '/ctldrive-create', 'CtlDriveController@create');
+$r->addRoute('GET', '/ctldrive-create.php', 'CtlDriveController@create');
+$r->addRoute('GET', '/ctldrive/create', 'CtlDriveController@create');
+$r->addRoute(['GET', 'POST', 'DELETE', 'OPTIONS'], '/api/ctldrive-records', 'CtlDriveController@records');
+$r->addRoute(['GET', 'POST', 'DELETE', 'OPTIONS'], '/api/ctldrive-records.php', 'CtlDriveController@records');
 
 // ── Timetable Module ──
 $r->addRoute('GET', '/timetable', 'TimetableController@faculty');

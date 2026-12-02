@@ -9,6 +9,7 @@ scratch/
 uploads/**/*.xlsx
 uploads/**/*.xls
 uploads/**/*.json
+!uploads/ctldrive/records.json
 uploads/student_timetable/*
 uploads/timetable/*
 !uploads/student_timetable/.gitkeep
