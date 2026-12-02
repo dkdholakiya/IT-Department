@@ -75,6 +75,16 @@ if (PHP_VERSION_ID >= 70300) {
     session_set_cookie_params(86400, '/', '', $isHttps, true);
 }
 
+$impToken = $_GET['_imp'] ?? ($_POST['_imp'] ?? ($_SERVER['HTTP_X_IMP_TOKEN'] ?? ''));
+if (is_string($impToken) && preg_match('/^[a-f0-9]{32}$/', $impToken)) {
+    if (!defined('IMP_SESSION_TOKEN')) {
+        define('IMP_SESSION_TOKEN', $impToken);
+    }
+    ini_set('session.use_cookies', 0);
+    ini_set('session.use_only_cookies', 0);
+    session_id('imp-' . $impToken);
+}
+
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }

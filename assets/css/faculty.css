@@ -544,6 +544,17 @@ body.theme-dark .action-icon-menu {
   border-color: #EF4444;
 }
 
+.btn-action-direct-login {
+  color: #8B5CF6;
+  border: 1.5px solid rgba(139, 92, 246, 0.45);
+  background: rgba(255, 255, 255, 0.98);
+}
+.btn-action-direct-login:hover {
+  background: #8B5CF6;
+  color: #FFFFFF;
+  border-color: #8B5CF6;
+}
+
 .btn-action-close {
   color: #64748B;
   border: 1.5px solid rgba(100, 116, 139, 0.35);
@@ -573,6 +584,9 @@ body.theme-dark .btn-action-status {
 }
 body.theme-dark .btn-action-delete {
   background: rgba(239, 68, 68, 0.15);
+}
+body.theme-dark .btn-action-direct-login {
+  background: rgba(139, 92, 246, 0.15);
 }
 body.theme-dark .btn-action-close {
   background: rgba(255, 255, 255, 0.1);

@@ -211,6 +211,70 @@ if (!empty($page_css)) {
   <?php if (!empty($extra_head)): ?>
     <?php echo $extra_head; ?>
   <?php endif; ?>
+  <?php if (defined('IMP_SESSION_TOKEN')): ?>
+  <script>
+    (function() {
+      var impToken = <?php echo json_encode(IMP_SESSION_TOKEN); ?>;
+      try { sessionStorage.setItem('_imp_token', impToken); } catch(e) {}
+
+      function appendImp(urlStr) {
+        try {
+          var u = new URL(urlStr, window.location.href);
+          if (u.origin !== window.location.origin) return urlStr;
+          if (!u.searchParams.has('_imp')) {
+            u.searchParams.set('_imp', impToken);
+          }
+          return u.toString();
+        } catch(e) { return urlStr; }
+      }
+
+      if (window.fetch) {
+        var origFetch = window.fetch;
+        window.fetch = function(input, init) {
+          init = init || {};
+          var headers = new Headers(init.headers || (input instanceof Request ? input.headers : undefined) || {});
+          if (!headers.has('X-Imp-Token')) {
+            headers.set('X-Imp-Token', impToken);
+          }
+          init.headers = headers;
+          return origFetch.call(this, input, init);
+        };
+      }
+
+      var origXhrOpen = XMLHttpRequest.prototype.open;
+      var origXhrSend = XMLHttpRequest.prototype.send;
+      XMLHttpRequest.prototype.open = function(method, url) {
+        this._impUrl = url;
+        return origXhrOpen.apply(this, arguments);
+      };
+      XMLHttpRequest.prototype.send = function() {
+        try { this.setRequestHeader('X-Imp-Token', impToken); } catch(e) {}
+        return origXhrSend.apply(this, arguments);
+      };
+
+      document.addEventListener('click', function(e) {
+        var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+        if (!a) return;
+        var href = a.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:') || href.startsWith('mailto:')) return;
+        var updated = appendImp(href);
+        if (updated !== href) a.setAttribute('href', updated);
+      }, true);
+
+      document.addEventListener('submit', function(e) {
+        var form = e.target;
+        if (!form || form.tagName !== 'FORM') return;
+        if (!form.querySelector('input[name="_imp"]')) {
+          var inp = document.createElement('input');
+          inp.type = 'hidden';
+          inp.name = '_imp';
+          inp.value = impToken;
+          form.appendChild(inp);
+        }
+      }, true);
+    })();
+  </script>
+  <?php endif; ?>
 </head>
 <?php if ($includeBody): ?>
 <body class="<?php echo htmlspecialchars($bodyClass); ?>">

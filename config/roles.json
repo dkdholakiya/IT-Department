@@ -563,12 +563,7 @@
                 "ctldrive.scan",
                 "ctldrive.download",
                 "ctldrive.send_email",
-                "ctldrive.view_links",
-                "settings.view",
-                "settings.roles",
-                "settings.edit_roles",
-                "settings.assign_user",
-                "settings.create_role"
+                "ctldrive.view_links"
             ]
         },
         "sub_admin": {

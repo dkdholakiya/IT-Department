@@ -23,6 +23,8 @@ $r->addRoute(['POST', 'OPTIONS'], '/api/faculty/delete', 'FacultyController@apiD
 $r->addRoute(['POST', 'OPTIONS'], '/api/faculty/delete.php', 'FacultyController@apiDelete');
 $r->addRoute(['POST', 'OPTIONS'], '/api/faculty/send-credentials', 'FacultyController@apiSendCredentials');
 $r->addRoute(['POST', 'OPTIONS'], '/api/faculty/send-credentials.php', 'FacultyController@apiSendCredentials');
+$r->addRoute(['POST', 'OPTIONS'], '/api/faculty/direct-login', 'FacultyController@apiDirectLogin');
+$r->addRoute(['POST', 'OPTIONS'], '/api/faculty/direct-login.php', 'FacultyController@apiDirectLogin');
 
 $r->addRoute('GET', '/calendar', 'CalendarController@index');
 $r->addRoute('GET', '/calendar.php', 'CalendarController@index');

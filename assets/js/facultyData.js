@@ -81,26 +81,6 @@ const facultyData = [
         "status": "active"
     },
     {
-        "id": "subadmin",
-        "username": "subadmin",
-        "name": "Sub Admin Observer",
-        "email": "subadmin@gmiu.edu.in",
-        "phone": "---",
-        "clean_phone": "",
-        "password": "admin123",
-        "role": "sub_admin",
-        "designation": "Sub Administrator",
-        "department": "IT & CE",
-        "empId": "#SUB01",
-        "avatarClass": "av-theme-amber",
-        "initials": "SAD",
-        "setting": "FF-38",
-        "link": "",
-        "semClass": "",
-        "driveLink": "",
-        "status": "active"
-    },
-    {
         "id": "sw",
         "username": "sbchauhan",
         "name": "Prof. Shwetaba Chauhan",

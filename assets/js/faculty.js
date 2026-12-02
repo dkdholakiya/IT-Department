@@ -637,6 +637,17 @@
       `;
     }
 
+    // 7. Direct Login as Faculty (Super Admin only, no password/OTP required)
+    if (window.isSuperAdmin === true) {
+      menuButtonsHtml += `
+        <button type="button" class="fac-action-icon-btn btn-action-direct-login" data-action="direct-login" data-id="${member.id}" title="Direct Login as Faculty (No Password / OTP)">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9" />
+          </svg>
+        </button>
+      `;
+    }
+
     // 7. Close Menu (X)
     menuButtonsHtml += `
       <button type="button" class="fac-action-icon-btn btn-action-close" data-action="close" data-id="${member.id}" title="Close Actions">
@@ -653,8 +664,9 @@
 
     // Position horizontally next to the button
     const rect = btn.getBoundingClientRect();
-    const menuWidth = 275;
-    const menuHeight = 42;
+    const measuredRect = menu.getBoundingClientRect();
+    const menuWidth = measuredRect.width || 315;
+    const menuHeight = measuredRect.height || 42;
 
     let left = rect.right - menuWidth;
     let top = rect.top + (rect.height - menuHeight) / 2;
@@ -693,6 +705,8 @@
           toggleFacultyStatus(mId);
         } else if (action === 'delete') {
           showDeleteModal(mId);
+        } else if (action === 'direct-login') {
+          directLoginFaculty(mId);
         }
       });
     });
@@ -1271,6 +1285,50 @@
         triggerBtn.disabled = false;
         triggerBtn.innerHTML = originalBtnHtml;
       }
+    }
+  }
+
+  // 2c. Direct Login as Faculty (Super Admin only, bypasses password & OTP)
+  async function directLoginFaculty(id) {
+    if (window.isSuperAdmin !== true) {
+      showToast('Forbidden: Super Administrator privileges are required.', true);
+      return;
+    }
+
+    const member = facultyList.find(m => m.id === id);
+    if (!member) return;
+
+    // Open tab synchronously within user click gesture to avoid popup blockers
+    const newTab = window.open('about:blank', '_blank');
+
+    try {
+      const baseUrl = window.portalBaseUrl || './';
+      const endpoint = baseUrl.replace(/\/+$/, '') + '/api/faculty/direct-login';
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id })
+      });
+
+      const data = await response.json();
+      if (data && data.success) {
+        showToast(data.message || `Logging in as ${member.name}...`);
+        const redirectUrl = data.redirect || (baseUrl.replace(/\/+$/, '') + '/dashboard');
+        if (newTab && !newTab.closed) {
+          newTab.opener = null;
+          newTab.location.href = redirectUrl;
+        } else {
+          window.open(redirectUrl, '_blank', 'noopener');
+        }
+      } else {
+        throw new Error((data && data.error) ? data.error : 'Direct login failed.');
+      }
+    } catch (err) {
+      if (newTab && !newTab.closed) {
+        newTab.close();
+      }
+      showToast(`Direct login error: ${err.message}`, true);
     }
   }
 

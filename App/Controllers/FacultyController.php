@@ -402,4 +402,102 @@ class FacultyController extends Controller
             ], 500);
         }
     }
+
+    /**
+     * API: Direct login as a faculty member (Super Admin only, bypasses password & OTP)
+     * Endpoint: POST /api/faculty/direct-login
+     */
+    public function apiDirectLogin(): void
+    {
+        if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
+            exit(0);
+        }
+
+        if (!Auth::isAuthenticated()) {
+            $this->json(['success' => false, 'error' => 'Authentication required.'], 401);
+            return;
+        }
+
+        // Strictly restricted to Super Admin only regardless of roles.json permissions
+        if (!Auth::isSuperAdmin()) {
+            $this->json(['success' => false, 'error' => 'Forbidden: Super Administrator privileges are required.'], 403);
+            return;
+        }
+
+        $raw = file_get_contents('php://input');
+        $input = json_decode($raw, true) ?: $_POST;
+
+        $id = trim($input['id'] ?? '');
+        if (empty($id)) {
+            $this->json(['success' => false, 'error' => 'Faculty ID is required.'], 400);
+            return;
+        }
+
+        $users = $this->loadFacultyUsers();
+        $targetUser = null;
+        foreach ($users as $u) {
+            if (strcasecmp($u['id'] ?? '', $id) === 0) {
+                $targetUser = $u;
+                break;
+            }
+        }
+
+        if (!$targetUser) {
+            $this->json(['success' => false, 'error' => 'Faculty record not found.'], 404);
+            return;
+        }
+
+        $userStatus = strtolower(trim($targetUser['status'] ?? 'active'));
+        if ($userStatus === 'inactive' || $userStatus === 'deactive' || $userStatus === 'disabled') {
+            $this->json([
+                'success' => false,
+                'error'   => 'Cannot direct login: this faculty account is currently inactive.'
+            ], 403);
+            return;
+        }
+
+        // Keep Super Admin's session & cookie untouched; create an isolated session for the new tab
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+
+        $impToken = bin2hex(random_bytes(16));
+
+        ini_set('session.use_cookies', 0);
+        ini_set('session.use_only_cookies', 0);
+        session_id('imp-' . $impToken);
+        session_start();
+
+        $now = time();
+        $_SESSION['authenticated'] = true;
+        $_SESSION['login_time'] = $now;
+        $_SESSION['login_expires_at'] = $now + Auth::SESSION_LIFETIME;
+        $_SESSION['is_impersonated'] = true;
+        $_SESSION['user'] = [
+            'id'          => $targetUser['id'] ?? '',
+            'username'    => $targetUser['username'] ?? '',
+            'name'        => $targetUser['name'] ?? '',
+            'email'       => strtolower(trim($targetUser['email'] ?? '')),
+            'role'        => $targetUser['role'] ?? 'staff',
+            'department'  => $targetUser['department'] ?? '',
+            'designation' => $targetUser['designation'] ?? '',
+            'empId'       => $targetUser['empId'] ?? '',
+            'initials'    => $targetUser['initials'] ?? '',
+            'avatarClass' => $targetUser['avatarClass'] ?? ''
+        ];
+
+        $displayName = $targetUser['name'] ?? ($targetUser['username'] ?? 'Faculty Member');
+        $_SESSION['flash_success'] = 'Logged in directly as ' . $displayName . '.';
+        session_write_close();
+
+        $baseDashboard = function_exists('base_url') ? base_url('dashboard') : '/dashboard';
+        $separator = (strpos($baseDashboard, '?') !== false) ? '&' : '?';
+        $targetUrl = $baseDashboard . $separator . '_imp=' . $impToken;
+
+        $this->json([
+            'success'  => true,
+            'message'  => "Logged in directly as {$displayName}.",
+            'redirect' => $targetUrl
+        ]);
+    }
 }
