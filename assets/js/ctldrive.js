@@ -674,21 +674,13 @@ function logConsole(message, type = 'info') {
     line.innerHTML = `<span class="timestamp">[${timeStr}]</span> ${message}`;
     statusEl.appendChild(line);
 
-    // Auto-scroll both #status container and modal body container to the bottom
-    statusEl.scrollTop = statusEl.scrollHeight;
-    const modalBody = document.getElementById('scan-console-modal-body');
-    if (modalBody) {
-        modalBody.scrollTop = modalBody.scrollHeight;
-    }
-    if (statusEl.parentElement) {
-        statusEl.parentElement.scrollTop = statusEl.parentElement.scrollHeight;
-    }
-
-    try {
-        line.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    } catch (e) {
-        // Fallback
-    }
+    // Smoothly scroll #status container to the latest line
+    requestAnimationFrame(() => {
+        statusEl.scrollTo({
+            top: statusEl.scrollHeight,
+            behavior: 'smooth'
+        });
+    });
 }
 
 function openScanConsoleModal() {
@@ -1951,24 +1943,13 @@ function buildCurrentScanSummaryPayload(member, emailSent, emailStatus) {
     let totalDocs = 0;
     let nonEmptyFolders = 0;
     let emptyFolders = 0;
-    const details = [];
 
     (scannedFoldersData || []).forEach(classFolder => {
-        const pathParts = (classFolder.name || '').split(' > ');
-        const classBaseName = pathParts[pathParts.length - 1] || classFolder.name;
         (classFolder.activities || []).forEach(activity => {
             totalFolders++;
             const files = activity.files || [];
-            const isEmpty = files.length === 0;
-            if (isEmpty) emptyFolders++; else nonEmptyFolders++;
+            if (files.length === 0) emptyFolders++; else nonEmptyFolders++;
             totalDocs += files.length;
-            details.push({
-                className: classBaseName,
-                activityName: activity.name,
-                status: isEmpty ? 'EMPTY' : 'HAS FILES',
-                fileCount: files.length,
-                files: files.map(f => f.name)
-            });
         });
     });
 
@@ -1994,8 +1975,7 @@ function buildCurrentScanSummaryPayload(member, emailSent, emailStatus) {
         nonEmptyFolders,
         emptyFolders,
         emailSent: !!emailSent,
-        emailStatus: emailStatus || (emailSent ? 'Sent' : 'Not Sent'),
-        details
+        emailStatus: emailStatus || (emailSent ? 'Sent' : 'Not Sent')
     };
 }
 

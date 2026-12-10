@@ -172,7 +172,6 @@ class CtlDriveController extends Controller
                     'emptyFolders'    => (int)($item['emptyFolders'] ?? 0),
                     'emailSent'       => (bool)($item['emailSent'] ?? false),
                     'emailStatus'     => trim((string)($item['emailStatus'] ?? 'Not Sent')),
-                    'details'         => is_array($item['details'] ?? null) ? $item['details'] : [],
                     'savedBy'         => [
                         'id'       => $user['id'] ?? '',
                         'name'     => $user['name'] ?? '',

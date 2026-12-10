@@ -77,6 +77,7 @@ html.dark .ctldrive-custom-scroll::-webkit-scrollbar-thumb:hover {
 #status {
   max-height: 190px;
   overflow-y: auto;
+  scroll-behavior: smooth;
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
   font-size: 11px;
   line-height: 1.55;
@@ -99,6 +100,12 @@ html.dark .ctldrive-custom-scroll::-webkit-scrollbar-thumb:hover {
   border-radius: 20px !important;
   border: 1.5px solid rgba(255, 255, 255, 0.12) !important;
   box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.4) !important;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+#scan-console-modal-body #status::-webkit-scrollbar {
+  display: none;
 }
 
 #scan-console-modal-body #status .status-line .timestamp {
@@ -111,9 +118,21 @@ body.theme-dark #status {
   border-color: rgba(255, 255, 255, 0.1);
 }
 
+@keyframes statusLineSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 .status-line {
   margin-bottom: 4px;
   word-break: break-word;
+  animation: statusLineSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .status-line .timestamp {

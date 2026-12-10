@@ -145,8 +145,6 @@ $canDownload = $canDownload ?? false;
                 <th class="py-2.5 px-3 text-center">Non-Empty</th>
                 <th class="py-2.5 px-3 text-center">Empty</th>
                 <th class="py-2.5 px-3 text-center">Docs</th>
-                <th class="py-2.5 px-3 text-center">Email</th>
-                <th class="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="summaryTableBody" class="divide-y divide-black/5 dark:divide-white/5">
@@ -181,20 +179,6 @@ $canDownload = $canDownload ?? false;
         </div>
 
       </main>
-    </div>
-  </div>
-
-  <!-- DETAILS MODAL -->
-  <div id="detailModal" class="fixed inset-0 z-50 bg-black/60 backdrop-blur-md hidden items-center justify-center p-4">
-    <div class="glass-card bg-[var(--glass-surface-strong)] w-full max-w-3xl max-h-[85vh] p-5 rounded-3xl shadow-2xl flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-black/10 dark:border-white/10">
-        <div>
-          <h3 id="detailModalTitle" class="text-base font-bold text-[var(--text-primary)]">Scan Details</h3>
-          <p id="detailModalSub" class="text-xs text-[var(--text-muted)]"></p>
-        </div>
-        <button type="button" onclick="closeDetailModal()" class="w-8 h-8 rounded-full glass-pill flex items-center justify-center text-lg font-bold cursor-pointer">&times;</button>
-      </div>
-      <div id="detailModalBody" class="flex-1 overflow-y-auto ctldrive-custom-scroll my-3 space-y-2 text-xs"></div>
     </div>
   </div>
 

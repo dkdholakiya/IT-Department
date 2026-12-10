@@ -90,7 +90,7 @@
         if (pageRecords.length === 0) {
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="11" class="py-10 text-center text-[var(--text-muted)]">
+                    <td colspan="9" class="py-10 text-center text-[var(--text-muted)]">
                         No saved Drive scan summaries found for the selected filters.
                     </td>
                 </tr>
@@ -102,9 +102,6 @@
 
         tbody.innerHTML = pageRecords.map((r, idx) => {
             const globalIndex = startIdx + idx + 1;
-            const emailBadge = r.emailSent
-                ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold text-[10px]">Sent</span>`
-                : `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 font-bold text-[10px]">${escapeHtml(r.emailStatus || 'Not Sent')}</span>`;
 
             return `
                 <tr class="hover:bg-black/5 dark:hover:bg-white/5 transition">
@@ -120,11 +117,6 @@
                     <td class="py-2.5 px-3 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">${Number(r.nonEmptyFolders || 0)}</td>
                     <td class="py-2.5 px-3 text-center font-mono font-bold text-rose-600 dark:text-rose-400">${Number(r.emptyFolders || 0)}</td>
                     <td class="py-2.5 px-3 text-center font-mono">${Number(r.totalDocs || 0)}</td>
-                    <td class="py-2.5 px-3 text-center">${emailBadge}</td>
-                    <td class="py-2.5 px-3 text-right whitespace-nowrap space-x-1">
-                        <button type="button" onclick="openDetailModal('${escapeHtml(r.id)}')" class="px-2 py-1 rounded-lg glass-pill text-[11px] font-bold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white transition cursor-pointer">View</button>
-                        <button type="button" onclick="deleteSummaryRecord('${escapeHtml(r.id)}')" class="px-2 py-1 rounded-lg glass-pill text-[11px] font-bold text-rose-500 hover:bg-rose-500 hover:text-white transition cursor-pointer">Delete</button>
-                    </td>
                 </tr>
             `;
         }).join('');
@@ -221,66 +213,6 @@
         const clearBtn = document.getElementById('clearDateBtn');
         if (clearBtn) clearBtn.classList.add('hidden');
         applyFilters();
-    };
-
-    window.openDetailModal = function (id) {
-        const rec = allRecords.find(r => r.id === id);
-        if (!rec) return;
-        const modal = document.getElementById('detailModal');
-        document.getElementById('detailModalTitle').textContent = `${rec.facultyName} — ${rec.folderName || 'Drive Scan'}`;
-        document.getElementById('detailModalSub').textContent = `Scanned: ${rec.scannedAt || rec.scanDate} | Email: ${rec.emailStatus}`;
-
-        const details = Array.isArray(rec.details) ? rec.details : [];
-        const body = document.getElementById('detailModalBody');
-        if (details.length === 0) {
-            body.innerHTML = `<p class="text-[var(--text-muted)] py-4 text-center">No folder breakdown stored for this record.</p>`;
-        } else {
-            body.innerHTML = `
-                <table class="w-full border-collapse text-xs">
-                    <thead>
-                        <tr class="bg-black/5 dark:bg-white/5">
-                            <th class="p-2 text-left">Class / Activity</th>
-                            <th class="p-2 text-center">Status</th>
-                            <th class="p-2 text-center">Files</th>
-                            <th class="p-2 text-left">File Names</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${details.map(d => `
-                            <tr class="border-t border-black/5 dark:border-white/5">
-                                <td class="p-2 font-semibold">${escapeHtml(d.className)} &gt; ${escapeHtml(d.activityName)}</td>
-                                <td class="p-2 text-center font-bold ${d.status === 'EMPTY' ? 'text-rose-500' : 'text-emerald-500'}">${escapeHtml(d.status)}</td>
-                                <td class="p-2 text-center font-mono">${Number(d.fileCount || 0)}</td>
-                                <td class="p-2 text-[var(--text-muted)]">${escapeHtml((d.files || []).join(', ') || '-')}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>
-            `;
-        }
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    };
-
-    window.closeDetailModal = function () {
-        const modal = document.getElementById('detailModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    };
-
-    window.deleteSummaryRecord = async function (id) {
-        if (!confirm('Delete this saved scan summary?')) return;
-        const apiUrl = (window.APP_BASE_URL ? window.APP_BASE_URL.replace(/\/?$/, '/') : './') + 'api/ctldrive-records?id=' + encodeURIComponent(id);
-        try {
-            const res = await fetch(apiUrl, { method: 'DELETE' });
-            const data = await res.json();
-            if (!res.ok || !data.success) throw new Error(data.error || 'Delete failed');
-            allRecords = allRecords.filter(r => r.id !== id);
-            applyFilters();
-            if (window.showPortalToast) window.showPortalToast('Record deleted.', 'success');
-        } catch (err) {
-            alert('Error deleting record: ' + err.message);
-        }
     };
 
     window.exportIndexSummary = function (mode = 'both') {
