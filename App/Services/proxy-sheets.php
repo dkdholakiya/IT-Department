@@ -44,11 +44,14 @@ $config = include $config_file;
 // Determine target Sheet
 $target = $_GET['target'] ?? '';
 $target_url = '';
+$sheet_tab_name = '';
 
 if ($target === 'report') {
     $target_url = $config['sheets_webapp_url'] ?? '';
+    $sheet_tab_name = $config['sheets_tab_name'] ?? '';
 } else if ($target === 'zero') {
     $target_url = $config['zero_sheets_webapp_url'] ?? '';
+    $sheet_tab_name = $config['zero_sheets_tab_name'] ?? '';
 } else {
     http_response_code(400);
     echo json_encode(["success" => false, "error" => "Invalid target parameter specified."]);
@@ -119,6 +122,14 @@ if ($target === 'zero') {
 }
 
 // Execute POST request to Google Apps Script
+if (!empty($sheet_tab_name)) {
+    $payload_decoded = json_decode($payload, true);
+    if (is_array($payload_decoded) && empty($payload_decoded['sheetName'])) {
+        $payload_decoded['sheetName'] = $sheet_tab_name;
+        $payload = json_encode($payload_decoded);
+    }
+}
+
 $response = false;
 $http_code = 0;
 $last_error = '';

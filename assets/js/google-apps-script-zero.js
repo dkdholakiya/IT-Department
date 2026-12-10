@@ -55,11 +55,14 @@ function doGet(e) {
 /**
  * Initialize sheet layout matching the template (defaults to 10-column design)
  */
-function initializeZeroSheet(headersToUse) {
+function initializeZeroSheet(headersToUse, sheetName) {
   const activeHeaders = headersToUse || HEADERS_10;
+  const targetName = (sheetName && sheetName.toString().trim()) || "2026-27 EVEN";
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName("2026-27 ODD") || ss.getSheetByName("Sheet1") || ss.getSheets()[0];
-  sheet.setName("2026-27 ODD");
+  let sheet = ss.getSheetByName(targetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(targetName);
+  }
   
   sheet.clear();
   
@@ -106,9 +109,18 @@ function initializeZeroSheet(headersToUse) {
  */
 function doPost(e) {
   try {
+    // Parse incoming JSON payload first so we know which sheet tab to target
+    let data = {};
+    if (e && e.postData && e.postData.contents) {
+      data = JSON.parse(e.postData.contents);
+    }
+
+    const targetSheetName = (data.sheetName && data.sheetName.toString().trim()) || "2026-27 EVEN";
     const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getSheetByName("2026-27 ODD") || ss.getSheetByName("Sheet1") || ss.getSheets()[0];
-    sheet.setName("2026-27 ODD");
+    let sheet = ss.getSheetByName(targetSheetName);
+    if (!sheet) {
+      sheet = ss.insertSheet(targetSheetName);
+    }
 
     // Auto-detect existing sheet column layout (10-column vs 14-column)
     let currentHeaders = [];
@@ -129,13 +141,7 @@ function doPost(e) {
     const activeHeaders = is14Column ? HEADERS_14 : HEADERS_10;
 
     if (sheet.getLastRow() < 4 || !headersValid) {
-      initializeZeroSheet(HEADERS_10);
-    }
-
-    // Parse incoming JSON payload
-    let data = {};
-    if (e && e.postData && e.postData.contents) {
-      data = JSON.parse(e.postData.contents);
+      initializeZeroSheet(HEADERS_10, targetSheetName);
     }
 
     let targetRow = sheet.getLastRow() + 1;

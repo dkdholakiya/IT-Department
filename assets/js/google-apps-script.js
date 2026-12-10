@@ -47,10 +47,13 @@ function doGet(e) {
 /**
  * Initialize sheet layout according to user design
  */
-function initializeSheet() {
+function initializeSheet(sheetName) {
+  const targetName = (sheetName && sheetName.toString().trim()) || "2026-27 EVEN";
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName("2026-27 ODD") || ss.getSheetByName("Sheet1") || ss.getSheets()[0];
-  sheet.setName("2026-27 ODD");
+  let sheet = ss.getSheetByName(targetName);
+  if (!sheet) {
+    sheet = ss.insertSheet(targetName);
+  }
 
   sheet.clear();
 
@@ -148,19 +151,22 @@ function initializeSheet() {
  */
 function doPost(e) {
   try {
-    const ss = SpreadsheetApp.getActiveSpreadsheet();
-    const sheet = ss.getSheetByName("2026-27 ODD") || ss.getSheetByName("Sheet1") || ss.getSheets()[0];
-    sheet.setName("2026-27 ODD");
-
-    // ── Auto-initialize layout if sheet is empty/cleared ──
-    if (sheet.getLastRow() < 4) {
-      initializeSheet();
-    }
-
-    // ── Parse incoming JSON payload ──
+    // ── Parse incoming JSON payload first so we know which sheet tab to target ──
     let data = {};
     if (e && e.postData && e.postData.contents) {
       data = JSON.parse(e.postData.contents);
+    }
+
+    const targetSheetName = (data.sheetName && data.sheetName.toString().trim()) || "2026-27 EVEN";
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName(targetSheetName);
+    if (!sheet) {
+      sheet = ss.insertSheet(targetSheetName);
+    }
+
+    // ── Auto-initialize layout if sheet is empty/cleared ──
+    if (sheet.getLastRow() < 4) {
+      initializeSheet(targetSheetName);
     }
 
     const now = new Date();

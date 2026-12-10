@@ -5134,7 +5134,14 @@ Department of CE & IT`;
                     }
                 }
 
+                const configuredSheetName = <?php
+                    $cfgFile = defined('CONFIG_PATH') ? CONFIG_PATH . '/app.php' : dirname(__DIR__, 3) . '/config/app.php';
+                    $cfgData = file_exists($cfgFile) ? (include $cfgFile) : [];
+                    echo json_encode($cfgData['sheets_tab_name'] ?? '2026-27 EVEN');
+                ?>;
+
                 const payload = {
+                    sheetName: configuredSheetName,
                     facultyName,
                     empId,
                     designation,

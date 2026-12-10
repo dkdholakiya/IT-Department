@@ -35,6 +35,8 @@ return [
     // Google Sheets Apps Script Web App URLs 
     'sheets_webapp_url' => 'https://script.google.com/macros/s/AKfycbzgEUHcbbF7k5gp8RyEJxwzPiUeTeu6wLIZOPbNn-ALnsGPPzyNEKVx9q5ZnHKESHEUxA/exec',
     'zero_sheets_webapp_url' => 'https://script.google.com/macros/s/AKfycbw1zMUC-u2HP1S1ld58Dc4HtIEqWTrcR8h1G0wNfc6bod2KW3rX9knynzW99c2z0oWf/exec',
+    'sheets_tab_name' => '2026-27 EVEN',
+    'zero_sheets_tab_name' => '2026-27 EVEN',
     'mail_tracking_webapp_url' => 'https://script.google.com/macros/s/AKfycbwAJoWNmmuaGA4lJo-ctUrlW_-cfbSRC6DUl4qWfTvn5F20FgkoVqdV3OyHn1Ds6dq1bg/exec', // Google Apps Script Web App URL for Email Audit Logs
 
     // Auto-Sync Configuration (Background Google Sheets Live Sync)
