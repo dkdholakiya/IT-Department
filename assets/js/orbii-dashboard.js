@@ -577,10 +577,10 @@
         } else {
           cursorState.isAngry = false;
           syncCursorClasses();
-          triggerNod();
         }
-      } else {
-        triggerNod();
+      } else if (cursorState.isAngry) {
+        cursorState.isAngry = false;
+        syncCursorClasses();
       }
     });
 
