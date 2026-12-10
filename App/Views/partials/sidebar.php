@@ -13,6 +13,7 @@ $activePage = $active_page ?? 'dashboard';
 
 $pageLabels = [
   'dashboard'           => 'Smart Dashboard',
+  'analytics'           => 'Analytics & Cards',
   'calendar'            => 'Academic Calendar',
   'timetable'           => 'Timetable Schedules',
   'workload-summary'    => 'Faculty Workload Audit',
@@ -142,7 +143,7 @@ $activeLabel = $sidebar_active_label ?? ($pageLabels[$activePage] ?? 'Portal Nav
 
       <?php $canCheck = class_exists('Core\Auth'); ?>
 
-      <!-- Nav 1: Smart Dashboard (Bento Space Dashboard) -->
+      <!-- Nav 1: Smart Dashboard (AI Hub) -->
       <?php if (!$canCheck || \Core\Auth::can('dashboard.view')): ?>
       <a href="<?php echo htmlspecialchars($baseUrl); ?>dashboard" style="--stagger: 1;" class="samsung-shortcut-item sidebar-nav-btn w-10 h-10 rounded-full flex items-center justify-center gap-2.5 text-left text-xs font-semibold transition <?php echo ($activePage === 'dashboard') ? 'bg-[var(--sidebar-active-bg)] text-white shadow-sm' : 'text-[var(--text-primary)] hover:bg-black/5 dark:hover:bg-white/10'; ?>" title="Smart Dashboard">
         <span class="samsung-squircle w-9 h-9 rounded-full flex items-center justify-center <?php echo ($activePage === 'dashboard') ? 'text-white' : 'text-current'; ?> shrink-0">

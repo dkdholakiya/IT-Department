@@ -24,6 +24,22 @@ class DashboardController extends Controller
     }
 
     /**
+     * Render the Dashboard Analytics & Bento Cards Page (Protected)
+     */
+    public function analytics(): void
+    {
+        Auth::requirePermission('dashboard.view', 'Dashboard Analytics & Cards');
+
+        $currentUser = Auth::user();
+        $dashboardData = DashboardDataService::getDashboardMetrics($currentUser);
+
+        $this->view('dashboard.analytics', [
+            'dashboardData' => $dashboardData,
+            'currentUser'   => $currentUser
+        ]);
+    }
+
+    /**
      * JSON API Endpoint: Get dynamic dashboard metrics
      * Endpoint: GET /api/dashboard/metrics
      */

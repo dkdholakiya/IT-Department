@@ -47,6 +47,8 @@ $r->addRoute('GET', '/syllabus-papers.php', 'SyllabusController@index');
 // ── Smart Management Dashboard ──
 $r->addRoute('GET', '/dashboard', 'DashboardController@index');
 $r->addRoute('GET', '/dashboard.php', 'DashboardController@index');
+$r->addRoute('GET', '/analytics', 'DashboardController@analytics');
+$r->addRoute('GET', '/analytics.php', 'DashboardController@analytics');
 $r->addRoute(['GET', 'OPTIONS'], '/api/dashboard/metrics', 'DashboardController@apiMetrics');
 $r->addRoute(['GET', 'OPTIONS'], '/api/dashboard/metrics.php', 'DashboardController@apiMetrics');
 

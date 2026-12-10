@@ -1,0 +1,183 @@
+/* ============================================================================
+   Dashboard 3D AI Model (Orbii) & Theme-Synced Hexagonal Background
+   ============================================================================ */
+
+#canvas-container,
+#hex-canvas {
+  touch-action: none;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* Fullscreen Background Canvas Wrapper */
+#tile-bg-wrapper {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  background: #ffffff;
+  transition: background-color 0.4s ease;
+}
+
+html.dark #tile-bg-wrapper,
+body.theme-dark #tile-bg-wrapper {
+  background: #09090f;
+}
+
+#hex-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Central Radial Bloom — Dynamically colored by --color-primary-rgb */
+#hex-center-bloom {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 55% 45% at 50% 52%,
+      rgba(var(--color-primary-rgb, 124, 58, 237), 0.16) 0%,
+      rgba(var(--color-primary-rgb, 124, 58, 237), 0.07) 38%,
+      transparent 68%);
+  filter: blur(28px);
+  opacity: 0.85;
+  transition: transform 0.4s ease, filter 0.5s ease, opacity 0.4s ease, background 0.4s ease;
+}
+
+html.dark #hex-center-bloom,
+body.theme-dark #hex-center-bloom {
+  background:
+    radial-gradient(ellipse 52% 46% at 50% 52%,
+      rgba(var(--color-primary-rgb, 124, 58, 237), 0.56) 0%,
+      rgba(var(--color-primary-rgb, 124, 58, 237), 0.28) 34%,
+      transparent 68%),
+    radial-gradient(ellipse 84% 70% at 50% 52%,
+      rgba(var(--color-primary-rgb, 124, 58, 237), 0.16) 0%,
+      transparent 65%);
+  filter: none;
+  animation: dashboardBloomPulse 4.8s ease-in-out infinite;
+}
+
+@keyframes dashboardBloomPulse {
+  0%, 100% { opacity: 0.88; }
+  50%      { opacity: 1.00; }
+}
+
+/* Edge Vignette (active in dark mode for cinematic focus on Orbii) */
+#hex-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(ellipse 100% 40% at 50% 0%,   rgba(0, 0, 8, 0.92) 0%, transparent 60%),
+    radial-gradient(ellipse 100% 40% at 50% 100%, rgba(0, 0, 8, 0.95) 0%, transparent 60%),
+    radial-gradient(ellipse 28% 100% at 0% 50%,   rgba(0, 0, 8, 0.72) 0%, transparent 65%),
+    radial-gradient(ellipse 28% 100% at 100% 50%, rgba(0, 0, 8, 0.72) 0%, transparent 65%);
+  transition: opacity 0.4s ease;
+}
+
+html.dark #hex-vignette,
+body.theme-dark #hex-vignette {
+  opacity: 1;
+}
+
+/* Floating Glass Action Bar on Dashboard */
+.orbii-cta-pill {
+  background: var(--glass-surface-strong, rgba(255, 255, 255, 0.85));
+  border: 1px solid var(--glass-border-strong, rgba(124, 58, 237, 0.35));
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  box-shadow: 0 12px 36px -8px rgba(var(--color-primary-rgb, 124, 58, 237), 0.25);
+}
+
+.orbii-primary-btn {
+  background: linear-gradient(135deg, var(--color-primary, #7C3AED), var(--color-primary-dark, #5B21B6));
+  box-shadow: 0 8px 22px -4px rgba(var(--color-primary-rgb, 124, 58, 237), 0.48);
+}
+
+.orbii-primary-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 26px -4px rgba(var(--color-primary-rgb, 124, 58, 237), 0.6);
+}
+
+/* ============================================================================
+   Custom AI Interactive Cursor (Matches Home Page, Synced to Portal Theme)
+   ============================================================================ */
+@media (hover: hover) and (pointer: fine) {
+  body,
+  body * {
+    cursor: none !important;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) {
+  #custom-cursor {
+    display: none !important;
+  }
+}
+
+#custom-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 42px;
+  height: 42px;
+  border-radius: 9999px;
+  border: 1.6px solid rgba(var(--color-primary-rgb, 124, 58, 237), 0.72);
+  background: rgba(var(--color-primary-rgb, 124, 58, 237), 0.08);
+  pointer-events: none;
+  z-index: 9999;
+  will-change: transform;
+  transform: translate3d(-100px, -100px, 0) translate(-50%, -50%);
+  transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              height 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+              border-color 0.22s ease,
+              background-color 0.22s ease,
+              opacity 0.22s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 18px rgba(var(--color-primary-rgb, 124, 58, 237), 0.12);
+}
+
+#custom-cursor-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--color-primary, #7C3AED);
+  transition: transform 0.2s ease, background-color 0.22s ease, opacity 0.2s ease;
+}
+
+#custom-cursor.cursor-cta-hover {
+  width: 66px;
+  height: 66px;
+  border-color: rgba(var(--color-primary-rgb, 124, 58, 237), 0.9);
+  background: rgba(var(--color-primary-rgb, 124, 58, 237), 0.16);
+}
+
+#custom-cursor.cursor-cta-hover #custom-cursor-dot {
+  transform: scale(1.35);
+}
+
+#custom-cursor.cursor-angry-poke {
+  width: 34px;
+  height: 34px;
+  border-width: 2.2px;
+  border-color: #ff4b1f;
+  background: rgba(255, 75, 31, 0.22);
+}
+
+#custom-cursor.cursor-angry-poke #custom-cursor-dot {
+  background: #ff4b1f;
+}
+
+
