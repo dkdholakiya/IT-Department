@@ -66,6 +66,10 @@ $baseUrl = function_exists('base_url') ? base_url('/') : './';
   <script src="<?php echo v_asset('assets/js/toast.js'); ?>"></script>
   <!-- Winter Snowfall Effect (Default: ON) -->
   <script src="<?php echo v_asset('assets/js/snowfall.js'); ?>"></script>
+  <!-- Sakura Petals Effect (@micman/sakura, Default: ON) -->
+  <link rel="stylesheet" href="<?php echo v_asset('assets/vendor/sakura/sakura.min.css'); ?>">
+  <script src="<?php echo v_asset('assets/vendor/sakura/sakura.min.js'); ?>"></script>
+  <script src="<?php echo v_asset('assets/js/sakura-effect.js'); ?>"></script>
   <!-- Default Page Theme Color: Royal Violet (R:124 G:58 B:237) -->
   <style>:root { --color-primary: #7C3AED; --color-primary-rgb: 124, 58, 237; --color-primary-dark: #6D28D9; --color-primary-light: #A78BFA; }</style>
   <!-- Immediate Dark/Light Theme Initialization to eliminate flash -->
@@ -1111,7 +1115,7 @@ $baseUrl = function_exists('base_url') ? base_url('/') : './';
           const headlineBadgeTextLogin = document.getElementById('headlineBadgeText');
           if (headlineBadgeTextLogin) headlineBadgeTextLogin.textContent = 'Next-Gen Intelligent Core';
           if (headlinePrefix) headlinePrefix.textContent = 'Your';
-          if (headlineAccent) headlineAccent.textContent = 'AI';
+          if (headlineAccent) headlineAccent.textContent = 'NEXZI';
           if (headlineSuffix) headlineSuffix.textContent = 'Assistant';
           if (statChipLeftTitle) statChipLeftTitle.textContent = '+15 Hours';
           if (statChipLeftDesc) statChipLeftDesc.textContent = 'Continuous AI Control';

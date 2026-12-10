@@ -68,6 +68,10 @@ $baseUrl = function_exists('base_url') ? base_url('/') : './';
   <script src="<?php echo v_asset('assets/js/toast.js'); ?>"></script>
   <!-- Winter Snowfall Effect (Default: ON) -->
   <script src="<?php echo v_asset('assets/js/snowfall.js'); ?>"></script>
+  <!-- Sakura Petals Effect (@micman/sakura, Default: ON) -->
+  <link rel="stylesheet" href="<?php echo v_asset('assets/vendor/sakura/sakura.min.css'); ?>">
+  <script src="<?php echo v_asset('assets/vendor/sakura/sakura.min.js'); ?>"></script>
+  <script src="<?php echo v_asset('assets/js/sakura-effect.js'); ?>"></script>
   <!-- Default Page Theme Color: Ocean Blue (R:2 G:132 B:199) -->
   <style>:root { --color-primary: #0284C7; --color-primary-rgb: 2, 132, 199; --color-primary-dark: #0369A1; --color-primary-light: #38BDF8; }</style>
   <!-- Immediate Dark/Light Theme Initialization to eliminate flash -->

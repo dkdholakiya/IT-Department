@@ -473,7 +473,7 @@
     modalOverlay.classList.remove('hidden');
 
     if (type === 'ai-assistant') {
-      modalTitle.textContent = 'AI Academic Calendar Assistant';
+      modalTitle.textContent = 'NEXZI Academic Calendar Assistant';
       modalSubtitle.textContent = 'Ask anything regarding holidays, academic exam schedules or events';
       modalBody.innerHTML = `
         <div class="space-y-3">
@@ -483,7 +483,7 @@
           </div>
           <textarea id="aiCalendarPrompt" rows="3" class="w-full p-3 rounded-2xl glass-input text-xs border border-white/60 focus:outline-none focus:ring-2 focus:ring-[var(--color-primary)]" placeholder="e.g. When are Diwali holidays? How many public holidays in October?"></textarea>
           <div class="flex justify-end gap-2">
-            <button type="button" id="submitAiCalendarPrompt" class="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-bold text-xs shadow-md hover:brightness-105 transition">Ask Assistant</button>
+            <button type="button" id="submitAiCalendarPrompt" class="px-4 py-2 rounded-xl bg-[var(--color-primary)] text-white font-bold text-xs shadow-md hover:brightness-105 transition">Ask NEXZI</button>
           </div>
           <div id="aiCalendarOutput" class="hidden p-3 rounded-2xl glass-card text-xs"></div>
         </div>
@@ -494,7 +494,7 @@
         if (!prompt.trim() || !output) return;
         output.classList.remove('hidden');
         output.innerHTML = `
-          <p class="font-bold text-[var(--color-primary)] mb-1">AI Response:</p>
+          <p class="font-bold text-[var(--color-primary)] mb-1">NEXZI Response:</p>
           <p class="text-[var(--text-muted)]">Scanning 2026 academic calendar for "${prompt}"... (All 2026 public and reserved holidays are loaded in local data).</p>
         `;
       });

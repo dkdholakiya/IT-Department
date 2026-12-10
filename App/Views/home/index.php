@@ -2480,5 +2480,10 @@
 
   <!-- Winter Snowfall Canvas Engine & Controller (Default: ON) -->
   <script src="<?= base_url('assets/js/snowfall.js') ?>"></script>
+
+  <!-- Sakura Petals Effect (@micman/sakura, Default: ON) -->
+  <link rel="stylesheet" href="<?= base_url('assets/vendor/sakura/sakura.min.css') ?>">
+  <script src="<?= base_url('assets/vendor/sakura/sakura.min.js') ?>"></script>
+  <script src="<?= base_url('assets/js/sakura-effect.js') ?>"></script>
 </body>
 </html>

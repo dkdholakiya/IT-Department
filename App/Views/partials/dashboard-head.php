@@ -191,6 +191,11 @@ if (!empty($page_css)) {
   <!-- Winter Snowfall Canvas Engine & Controller (Default: ON, Non-blocking pointer-events) -->
   <script src="<?php echo function_exists('v_asset') ? v_asset('assets/js/snowfall.js') : 'assets/js/snowfall.js'; ?>"></script>
 
+  <!-- Sakura Petals Effect (@micman/sakura, Default: ON, Non-blocking pointer-events) -->
+  <link rel="stylesheet" href="<?php echo function_exists('v_asset') ? v_asset('assets/vendor/sakura/sakura.min.css') : 'assets/vendor/sakura/sakura.min.css'; ?>">
+  <script src="<?php echo function_exists('v_asset') ? v_asset('assets/vendor/sakura/sakura.min.js') : 'assets/vendor/sakura/sakura.min.js'; ?>"></script>
+  <script src="<?php echo function_exists('v_asset') ? v_asset('assets/js/sakura-effect.js') : 'assets/js/sakura-effect.js'; ?>"></script>
+
   <!-- Global Typography (Single Source of Truth) -->
   <link rel="stylesheet" href="<?php echo function_exists('v_asset') ? v_asset('assets/css/font.css') : 'assets/css/font.css'; ?>">
   <script>

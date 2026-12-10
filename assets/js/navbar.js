@@ -115,8 +115,8 @@
     root.style.setProperty('--glass-border-light', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${borderLightAlpha})`);
     root.style.setProperty('--card-outline-color', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${borderAlpha})`);
     root.style.setProperty('--btn-outline-color', `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, ${borderStrongAlpha})`);
-    root.style.setProperty('--glass-shadow', isDark 
-      ? '0 16px 38px -6px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06)' 
+    root.style.setProperty('--glass-shadow', isDark
+      ? '0 16px 38px -6px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06)'
       : `0 10px 28px -6px rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.16), 0 2px 8px -1px rgba(10, 9, 9, 0.04)`);
 
     // Dynamic Ambient Mesh Wallpaper Colors
@@ -410,7 +410,7 @@
       const btn = document.getElementById(id);
       if (btn) {
         btn.addEventListener('click', () => {
-          showPortalToast('🎙️ Voice Assistant: Listening for commands...');
+          showPortalToast('🎙️ NEXZI Voice Assistant: Listening for commands...');
         });
       }
     });
@@ -421,7 +421,7 @@
         notificationsPopover.classList.add('hidden');
       }
       if (colorPickerPopover && !colorPickerPopover.contains(e.target) &&
-          e.target !== colorPickerToggleBtn && !colorPickerToggleBtn?.contains(e.target)) {
+        e.target !== colorPickerToggleBtn && !colorPickerToggleBtn?.contains(e.target)) {
         colorPickerPopover.classList.add('hidden');
       }
     });

@@ -72,6 +72,10 @@ if (!headers_sent()) {
   <script src="<?php echo v_asset('assets/js/toast.js'); ?>"></script>
   <!-- Winter Snowfall Effect (Default: ON) -->
   <script src="<?php echo v_asset('assets/js/snowfall.js'); ?>"></script>
+  <!-- Sakura Petals Effect (@micman/sakura, Default: ON) -->
+  <link rel="stylesheet" href="<?php echo v_asset('assets/vendor/sakura/sakura.min.css'); ?>">
+  <script src="<?php echo v_asset('assets/vendor/sakura/sakura.min.js'); ?>"></script>
+  <script src="<?php echo v_asset('assets/js/sakura-effect.js'); ?>"></script>
   <!-- Default Page Theme Color: Warm Coral (R:229 G:140 B:127) -->
   <style>:root { --color-primary: #E58C7F; --color-primary-rgb: 229, 140, 127; --color-primary-dark: #D47162; --color-primary-light: #F4B2A8; }</style>
   <!-- Immediate Dark/Light Theme Initialization to eliminate flash -->
@@ -981,7 +985,7 @@ if (!headers_sent()) {
           const headlineBadgeText = document.getElementById('headlineBadgeText');
           if (headlineBadgeText) headlineBadgeText.textContent = 'Next-Gen Intelligent Core';
           if (headlinePrefix) headlinePrefix.textContent = 'Your';
-          if (headlineAccent) headlineAccent.textContent = 'AI';
+          if (headlineAccent) headlineAccent.textContent = 'NEXZI';
           if (headlineSuffix) headlineSuffix.textContent = 'Assistant';
           if (statChipLeftTitle) statChipLeftTitle.textContent = '+15 Hours';
           if (statChipLeftDesc) statChipLeftDesc.textContent = 'Continuous AI Control';

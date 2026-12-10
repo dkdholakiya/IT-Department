@@ -149,13 +149,13 @@ $sessionExpiresAt = $isLoggedIn && method_exists('Core\Auth', 'sessionExpiresAt'
           <span>Portal</span>
         </a>
 
-        <!-- AI Assistant Button -->
+        <!-- NEXZI AI Button -->
         <button id="aiAssistantBtn" type="button" class="h-10 px-4 rounded-full ai-assistant-btn flex items-center gap-2 text-[13px] font-bold tracking-tight shrink-0">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 3v4M22 5h-4"/>
           </svg>
-          <span>AI Assistant</span>
+          <span>NEXZI</span>
         </button>
 
         <!-- Card 1: Separate Notification Bell Card (In its own glass pill) -->
@@ -185,6 +185,26 @@ $sessionExpiresAt = $isLoggedIn && method_exists('Core\Auth', 'sessionExpiresAt'
           </svg>
           <span id="snowfallActiveDot" class="w-2 h-2 rounded-full bg-sky-400 absolute top-2 right-2 ring-2 ring-white dark:ring-slate-900 pointer-events-none transition-all duration-200 shadow-sm shadow-sky-400/50"></span>
         </button>
+
+        <!-- Sakura Petals Toggle Button (Right side of Snowfall button) - Commented out -->
+        <!-- <button
+          id="sakuraToggleBtn"
+          type="button"
+          class="w-10 h-10 rounded-full side-menu-glass flex items-center justify-center text-[var(--text-primary)] hover:scale-105 active:scale-95 transition relative cursor-pointer shrink-0"
+          title="Toggle Sakura Petals (Default: OFF)"
+          aria-label="Toggle Sakura Petals"
+        >
+          <svg id="sakuraIcon" class="w-4 h-4 pointer-events-none transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2c1.8 2.2 2.2 4.8 0 7-2.2-2.2-1.8-4.8 0-7z"/>
+            <path d="M21.5 8.9c-2.6.9-5.2.3-6.6-2.4 2.7-.9 5.3-.3 6.6 2.4z"/>
+            <path d="M17.9 20.1c-1.8-2.2-2.2-4.8 0-7 2.2 2.2 1.8 4.8 0 7z"/>
+            <path d="M6.1 20.1c-1.8-2.2-1.4-4.8 0-7 2.2 2.2 1.8 4.8 0 7z"/>
+            <path d="M2.5 8.9c1.3-2.7 3.9-3.3 6.6-2.4-1.4 2.7-4 3.3-6.6 2.4z"/>
+            <circle cx="12" cy="12" r="1.5"/>
+          </svg>
+          <span id="sakuraActiveDot" class="w-2 h-2 rounded-full bg-pink-400 absolute top-2 right-2 ring-2 ring-white dark:ring-slate-900 pointer-events-none transition-all duration-200 shadow-sm shadow-pink-400/50"></span>
+        </button> -->
+       
 
         <!-- Card 2: Combined Appearance Card (Color Studio + Theme Switcher in One Glass Pill) -->
         <div class="h-10 px-1.5 rounded-full side-menu-glass flex items-center gap-1 shrink-0">
@@ -359,7 +379,7 @@ $sessionExpiresAt = $isLoggedIn && method_exists('Core\Auth', 'sessionExpiresAt'
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
         </svg>
-        <span>AI Assistant</span>
+        <span>NEXZI</span>
       </button>
 
       <button id="mobileNotifBtn" type="button" class="h-10 px-3 rounded-full side-menu-glass flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] relative" aria-label="Mobile Notifications">
@@ -383,6 +403,26 @@ $sessionExpiresAt = $isLoggedIn && method_exists('Core\Auth', 'sessionExpiresAt'
         </svg>
         <span id="mobileSnowfallActiveDot" class="w-2 h-2 rounded-full bg-sky-400 absolute top-2 right-2 ring-2 ring-white dark:ring-slate-900 pointer-events-none transition-all duration-200 shadow-sm shadow-sky-400/50"></span>
       </button>
+
+      <!-- Mobile Sakura Petals Toggle Button (Right side of Snowfall button) - Commented out
+      <button
+        id="mobileSakuraToggleBtn"
+        type="button"
+        class="h-10 w-10 rounded-full side-menu-glass flex items-center justify-center text-[var(--text-primary)] hover:scale-105 active:scale-95 transition cursor-pointer shrink-0 relative"
+        aria-label="Toggle Sakura Petals"
+        title="Toggle Sakura Petals"
+      >
+        <svg class="w-4 h-4 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2c1.8 2.2 2.2 4.8 0 7-2.2-2.2-1.8-4.8 0-7z"/>
+          <path d="M21.5 8.9c-2.6.9-5.2.3-6.6-2.4 2.7-.9 5.3-.3 6.6 2.4z"/>
+          <path d="M17.9 20.1c-1.8-2.2-2.2-4.8 0-7 2.2 2.2 1.8 4.8 0 7z"/>
+          <path d="M6.1 20.1c-1.8-2.2-1.4-4.8 0-7 2.2 2.2 1.8 4.8 0 7z"/>
+          <path d="M2.5 8.9c1.3-2.7 3.9-3.3 6.6-2.4-1.4 2.7-4 3.3-6.6 2.4z"/>
+          <circle cx="12" cy="12" r="1.5"/>
+        </svg>
+        <span id="mobileSakuraActiveDot" class="w-2 h-2 rounded-full bg-pink-400 absolute top-2 right-2 ring-2 ring-white dark:ring-slate-900 pointer-events-none transition-all duration-200 shadow-sm shadow-pink-400/50"></span>
+      </button>
+      -->
 
       <!-- Mobile Single Theme Switcher Button -->
       <button

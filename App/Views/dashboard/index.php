@@ -18,10 +18,10 @@ $baseUrl = function_exists('base_url') ? base_url('/') : './';
     <div id="hex-vignette"></div>
   </div>
 
-  <!-- 3D Three.js Scene Container (Interactive 3D Orbii AI Model) -->
+  <!-- 3D Three.js Scene Container (Interactive 3D NEXZI AI Model) -->
   <div id="canvas-container" class="fixed inset-0 w-full h-full z-[5] touch-none"></div>
 
-  <!-- MAIN WRAPPER: Overlayed cleanly above 3D stage; pointer-events-none on open stage so Orbii stays interactive -->
+  <!-- MAIN WRAPPER: Overlayed cleanly above 3D stage; pointer-events-none on open stage so NEXZI stays interactive -->
   <div class="relative z-10 max-w-[1600px] w-full mx-auto px-3 sm:px-5 lg:px-6 pt-[72px] sm:pt-[76px] lg:pt-3.5 pb-5 lg:pb-3.5 min-h-screen lg:h-screen lg:max-h-screen flex flex-col lg:flex-row gap-3.5 lg:gap-4 overflow-x-hidden lg:overflow-hidden pointer-events-none">
 
     <div class="pointer-events-auto flex shrink-0">
@@ -51,7 +51,7 @@ $baseUrl = function_exists('base_url') ? base_url('/') : './';
         <div class="pointer-events-auto orbii-cta-pill rounded-full p-1.5 sm:p-2 flex flex-wrap items-center justify-center gap-2 sm:gap-3 max-w-full">
           <div class="hidden sm:flex items-center gap-2 pl-3 pr-1">
             <span class="w-2 h-2 rounded-full bg-[var(--color-primary)] animate-pulse"></span>
-            <span class="text-xs font-semibold text-[var(--text-secondary)]">Orbii AI Active</span>
+            <span class="text-xs font-semibold text-[var(--text-secondary)]">NEXZI AI Active</span>
           </div>
 
           <a
