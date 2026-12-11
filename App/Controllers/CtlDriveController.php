@@ -274,6 +274,7 @@ class CtlDriveController extends Controller
     {
         if (file_exists($this->jsonFile)) {
             $content = file_get_contents($this->jsonFile);
+            $content = preg_replace('/^\xEF\xBB\xBF/', '', (string)$content);
             $data = json_decode((string)$content, true);
             if (is_array($data)) {
                 return $data;

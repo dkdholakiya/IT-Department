@@ -14,7 +14,7 @@
     let allRecords = Array.isArray(window.CTLDRIVE_INITIAL_RECORDS) ? window.CTLDRIVE_INITIAL_RECORDS : [];
     let filteredRecords = [...allRecords];
     let currentDeptFilter = 'ALL';
-    let currentDateFilter = getTodayIsoDate();
+    let currentDateFilter = '';
     let currentSearchQuery = '';
     let currentPage = 1;
     let pageSize = 20;
