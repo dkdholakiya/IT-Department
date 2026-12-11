@@ -247,7 +247,8 @@ include dirname(__DIR__) . '/partials/dashboard-head.php';
                                         <label class="form-label" for="academicYear">Academic Year <span
                                                 class="text-danger">*</span></label>
                                         <select class="form-select" id="academicYear" required>
-                                            <option value="2026-27" selected>2026-27</option>
+                                            <option value="2026-27 ODD" selected>2026-27 ODD</option>
+                                            <option value="2026-27 EVEN">2026-27 EVEN</option>
                                         </select>
                                         <div class="invalid-feedback">Academic Year is required.</div>
                                     </div>
@@ -3512,7 +3513,8 @@ Department of CE & IT`;
                         }
 
                         // Populate Section 2
-                        document.getElementById("academicYear").value = draft.academicYear || "2026-27";
+                        const rawDraftYear = draft.academicYear || "2026-27 ODD";
+                        document.getElementById("academicYear").value = (rawDraftYear === "2026-27") ? "2026-27 ODD" : rawDraftYear;
                         let draftReportType = draft.reportType || "";
                         if (draftReportType === "training") {
                             draftReportType = "training_placement";
