@@ -73,58 +73,78 @@
         if (elCount) elCount.textContent = `Showing ${filteredRecords.length} record${filteredRecords.length === 1 ? '' : 's'}`;
     }
 
-    function renderTable() {
-        const tbody = document.getElementById('summaryTableBody');
-        const tableInfoText = document.getElementById('tableInfoText');
-        if (!tbody) return;
+    function isDeptMatch(record, dept) {
+        const d = String(record.department || '').toUpperCase();
+        return d === dept || d.includes(dept);
+    }
 
-        const total = filteredRecords.length;
-        const totalPages = pageSize >= 999999 ? 1 : (Math.ceil(total / pageSize) || 1);
-        if (currentPage > totalPages) currentPage = totalPages;
-        if (currentPage < 1) currentPage = 1;
-
-        const startIdx = pageSize >= 999999 ? 0 : (currentPage - 1) * pageSize;
-        const endIdx = pageSize >= 999999 ? total : Math.min(startIdx + pageSize, total);
-        const pageRecords = filteredRecords.slice(startIdx, endIdx);
-
-        if (pageRecords.length === 0) {
-            tbody.innerHTML = `
+    function buildTableRowsHtml(records, emptyMessage) {
+        if (records.length === 0) {
+            return `
                 <tr>
-                    <td colspan="9" class="py-10 text-center text-[var(--text-muted)]">
-                        No saved Drive scan summaries found for the selected filters.
+                    <td colspan="9" class="py-6 text-center text-[var(--text-muted)]">
+                        ${escapeHtml(emptyMessage)}
                     </td>
                 </tr>
             `;
-            if (tableInfoText) tableInfoText.textContent = 'Showing 0 of 0 entries';
-            renderPagination(0, 1);
-            return;
         }
 
-        tbody.innerHTML = pageRecords.map((r, idx) => {
-            const globalIndex = startIdx + idx + 1;
+        return records.map((r, idx) => `
+            <tr class="hover:bg-black/5 dark:hover:bg-white/5 transition">
+                <td class="py-2.5 px-3 font-mono text-[var(--text-muted)]">${idx + 1}</td>
+                <td class="py-2.5 px-3 font-mono whitespace-nowrap">${escapeHtml(r.scanDate)}</td>
+                <td class="py-2.5 px-3">
+                    <div class="font-bold text-[var(--text-primary)]">${escapeHtml(r.facultyName)}</div>
+                    <div class="text-[10.5px] text-[var(--text-muted)]">${escapeHtml(r.email)}</div>
+                </td>
+                <td class="py-2.5 px-3 font-semibold">${escapeHtml(r.department)}</td>
+                <td class="py-2.5 px-3 max-w-[180px] truncate" title="${escapeHtml(r.folderName)}">${escapeHtml(r.folderName || '-')}</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold">${Number(r.totalFolders || 0)}</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">${Number(r.nonEmptyFolders || 0)}</td>
+                <td class="py-2.5 px-3 text-center font-mono font-bold text-rose-600 dark:text-rose-400">${Number(r.emptyFolders || 0)}</td>
+                <td class="py-2.5 px-3 text-center font-mono">${Number(r.totalDocs || 0)}</td>
+            </tr>
+        `).join('');
+    }
 
-            return `
-                <tr class="hover:bg-black/5 dark:hover:bg-white/5 transition">
-                    <td class="py-2.5 px-3 font-mono text-[var(--text-muted)]">${globalIndex}</td>
-                    <td class="py-2.5 px-3 font-mono whitespace-nowrap">${escapeHtml(r.scanDate)}</td>
-                    <td class="py-2.5 px-3">
-                        <div class="font-bold text-[var(--text-primary)]">${escapeHtml(r.facultyName)}</div>
-                        <div class="text-[10.5px] text-[var(--text-muted)]">${escapeHtml(r.email)}</div>
-                    </td>
-                    <td class="py-2.5 px-3 font-semibold">${escapeHtml(r.department)}</td>
-                    <td class="py-2.5 px-3 max-w-[180px] truncate" title="${escapeHtml(r.folderName)}">${escapeHtml(r.folderName || '-')}</td>
-                    <td class="py-2.5 px-3 text-center font-mono font-bold">${Number(r.totalFolders || 0)}</td>
-                    <td class="py-2.5 px-3 text-center font-mono font-bold text-emerald-600 dark:text-emerald-400">${Number(r.nonEmptyFolders || 0)}</td>
-                    <td class="py-2.5 px-3 text-center font-mono font-bold text-rose-600 dark:text-rose-400">${Number(r.emptyFolders || 0)}</td>
-                    <td class="py-2.5 px-3 text-center font-mono">${Number(r.totalDocs || 0)}</td>
-                </tr>
-            `;
-        }).join('');
+    function renderTable() {
+        const itTbody = document.getElementById('itSummaryTableBody');
+        const ceTbody = document.getElementById('ceSummaryTableBody');
+        const itSection = document.getElementById('itSectionWrapper');
+        const ceSection = document.getElementById('ceSectionWrapper');
+        const itBadge = document.getElementById('itCountBadge');
+        const ceBadge = document.getElementById('ceCountBadge');
+        const tableInfoText = document.getElementById('tableInfoText');
+
+        const itRecords = filteredRecords.filter(r => isDeptMatch(r, 'IT'));
+        const ceRecords = filteredRecords.filter(r => isDeptMatch(r, 'CE'));
+
+        if (itSection) {
+            const showIt = currentDeptFilter === 'ALL' || currentDeptFilter === 'IT';
+            itSection.classList.toggle('hidden', !showIt);
+        }
+        if (ceSection) {
+            const showCe = currentDeptFilter === 'ALL' || currentDeptFilter === 'CE';
+            ceSection.classList.toggle('hidden', !showCe);
+        }
+
+        if (itBadge) itBadge.textContent = `${itRecords.length} record${itRecords.length === 1 ? '' : 's'}`;
+        if (ceBadge) ceBadge.textContent = `${ceRecords.length} record${ceRecords.length === 1 ? '' : 's'}`;
+
+        if (itTbody) {
+            itTbody.innerHTML = buildTableRowsHtml(itRecords, 'No IT Department Drive scan summaries found for the selected filters.');
+        }
+        if (ceTbody) {
+            ceTbody.innerHTML = buildTableRowsHtml(ceRecords, 'No CE Department Drive scan summaries found for the selected filters.');
+        }
 
         if (tableInfoText) {
-            tableInfoText.textContent = `Showing ${startIdx + 1}–${endIdx} of ${total} entries`;
+            const total = filteredRecords.length;
+            tableInfoText.textContent = total === 0
+                ? 'Showing 0 of 0 entries'
+                : `Showing ${total} entries (IT: ${itRecords.length}, CE: ${ceRecords.length})`;
         }
-        renderPagination(totalPages, currentPage);
+        renderPagination(1, 1);
     }
 
     function renderPagination(totalPages, current) {
@@ -215,66 +235,90 @@
         applyFilters();
     };
 
+    function mapExportRows(records) {
+        return records.map((r, i) => ({
+            '#': i + 1,
+            'Date': r.scanDate,
+            'Faculty Name': r.facultyName,
+            'Department': r.department,
+            'Email': r.email,
+            'Folder Name': r.folderName,
+            'Total Folders': Number(r.totalFolders || 0),
+            'Non-Empty': Number(r.nonEmptyFolders || 0),
+            'Empty': Number(r.emptyFolders || 0),
+            'Total Docs': Number(r.totalDocs || 0)
+        }));
+    }
+
+    function buildPdfSectionHtml(title, records) {
+        if (records.length === 0) return '';
+        const rowsHtml = records.map((r, i) => `
+            <tr>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${i + 1}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(r.scanDate)}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;font-weight:600;">${escapeHtml(r.facultyName)}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${escapeHtml(r.department)}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${Number(r.totalFolders || 0)}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#059669;font-weight:700;">${Number(r.nonEmptyFolders || 0)}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#dc2626;font-weight:700;">${Number(r.emptyFolders || 0)}</td>
+                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${Number(r.totalDocs || 0)}</td>
+            </tr>
+        `).join('');
+
+        return `
+            <h3 style="margin:14px 0 6px;font-size:13px;color:#1e293b;">${escapeHtml(title)} (${records.length})</h3>
+            <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;">
+                <thead>
+                    <tr style="background:#f1f5f9;">
+                        <th style="padding:6px;border:1px solid #cbd5e1;">#</th>
+                        <th style="padding:6px;border:1px solid #cbd5e1;">Date</th>
+                        <th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">Faculty</th>
+                        <th style="padding:6px;border:1px solid #cbd5e1;">Dept</th>
+                        <th style="padding:6px;border:1px solid #cbd5e1;">Folders</th>
+                        <th style="padding:6px;border:1px solid #cbd5e1;">Non-Empty</th>
+                        <th style="padding:6px;border:1px solid #cbd5e1;">Empty</th>
+                        <th style="padding:6px;border:1px solid #cbd5e1;">Docs</th>
+                    </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+            </table>
+        `;
+    }
+
     window.exportIndexSummary = function (mode = 'both') {
         if (filteredRecords.length === 0) {
             alert('No records to export.');
             return;
         }
         const suffix = currentDateFilter || new Date().toISOString().slice(0, 10);
+        const itRecords = filteredRecords.filter(r => isDeptMatch(r, 'IT'));
+        const ceRecords = filteredRecords.filter(r => isDeptMatch(r, 'CE'));
 
         if ((mode === 'excel' || mode === 'both') && typeof XLSX !== 'undefined') {
-            const rows = filteredRecords.map((r, i) => ({
-                '#': i + 1,
-                'Date': r.scanDate,
-                'Faculty Name': r.facultyName,
-                'Department': r.department,
-                'Email': r.email,
-                'Folder Name': r.folderName,
-                'Total Folders': Number(r.totalFolders || 0),
-                'Non-Empty': Number(r.nonEmptyFolders || 0),
-                'Empty': Number(r.emptyFolders || 0),
-                'Total Docs': Number(r.totalDocs || 0)
-            }));
-            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Drive Scan Summaries');
+            if (itRecords.length > 0) {
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mapExportRows(itRecords)), 'IT Department');
+            }
+            if (ceRecords.length > 0) {
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mapExportRows(ceRecords)), 'CE Department');
+            }
+            if (itRecords.length === 0 && ceRecords.length === 0) {
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mapExportRows(filteredRecords)), 'Drive Scan Summaries');
+            }
             XLSX.writeFile(wb, `CTLDrive_Summaries_${suffix}.xlsx`);
         }
 
         if ((mode === 'pdf' || mode === 'both') && typeof html2pdf !== 'undefined') {
-            const rowsHtml = filteredRecords.map((r, i) => `
-                <tr>
-                    <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${i + 1}</td>
-                    <td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(r.scanDate)}</td>
-                    <td style="padding:6px;border:1px solid #cbd5e1;font-weight:600;">${escapeHtml(r.facultyName)}</td>
-                    <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${escapeHtml(r.department)}</td>
-                    <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${Number(r.totalFolders || 0)}</td>
-                    <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#059669;font-weight:700;">${Number(r.nonEmptyFolders || 0)}</td>
-                    <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#dc2626;font-weight:700;">${Number(r.emptyFolders || 0)}</td>
-                    <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${Number(r.totalDocs || 0)}</td>
-                </tr>
-            `).join('');
+            const sectionsHtml =
+                buildPdfSectionHtml('IT Department', itRecords) +
+                buildPdfSectionHtml('CE Department', ceRecords);
 
             const container = document.createElement('div');
             container.innerHTML = `
                 <div style="font-family:Arial,sans-serif;padding:16px;color:#0f172a;">
                     <h2 style="margin:0 0 4px;">CTL Drive — Date-Wise Scan Summaries</h2>
                     <p style="margin:0 0 12px;font-size:12px;color:#475569;">Filter: ${escapeHtml(currentDateFilter || 'All Dates')} | Dept: ${escapeHtml(currentDeptFilter)} | Records: ${filteredRecords.length}</p>
-                    <table style="width:100%;border-collapse:collapse;font-size:11px;">
-                        <thead>
-                            <tr style="background:#f1f5f9;">
-                                <th style="padding:6px;border:1px solid #cbd5e1;">#</th>
-                                <th style="padding:6px;border:1px solid #cbd5e1;">Date</th>
-                                <th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">Faculty</th>
-                                <th style="padding:6px;border:1px solid #cbd5e1;">Dept</th>
-                                <th style="padding:6px;border:1px solid #cbd5e1;">Folders</th>
-                                <th style="padding:6px;border:1px solid #cbd5e1;">Non-Empty</th>
-                                <th style="padding:6px;border:1px solid #cbd5e1;">Empty</th>
-                                <th style="padding:6px;border:1px solid #cbd5e1;">Docs</th>
-                            </tr>
-                        </thead>
-                        <tbody>${rowsHtml}</tbody>
-                    </table>
+                    ${sectionsHtml}
                 </div>
             `;
             html2pdf().set({

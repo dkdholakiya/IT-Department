@@ -131,26 +131,71 @@ $canDownload = $canDownload ?? false;
           <span class="text-[11px] font-semibold text-[var(--text-muted)]" id="showingCountLabel">Showing 0 records</span>
         </div>
 
-        <!-- 3. DATA TABLE -->
-        <div class="flex-1 min-h-0 overflow-auto ctldrive-custom-scroll rounded-2xl border border-black/5 dark:border-white/10 bg-white/40 dark:bg-black/20">
-          <table class="w-full text-left border-collapse text-xs">
-            <thead class="sticky top-0 bg-slate-100/95 dark:bg-slate-900/95 backdrop-blur-md z-10 text-[10.5px] uppercase tracking-wider text-[var(--text-muted)] border-b border-black/10 dark:border-white/10">
-              <tr>
-                <th class="py-2.5 px-3">#</th>
-                <th class="py-2.5 px-3">Date</th>
-                <th class="py-2.5 px-3">Faculty</th>
-                <th class="py-2.5 px-3">Dept</th>
-                <th class="py-2.5 px-3">Folder</th>
-                <th class="py-2.5 px-3 text-center">Folders</th>
-                <th class="py-2.5 px-3 text-center">Non-Empty</th>
-                <th class="py-2.5 px-3 text-center">Empty</th>
-                <th class="py-2.5 px-3 text-center">Docs</th>
-              </tr>
-            </thead>
-            <tbody id="summaryTableBody" class="divide-y divide-black/5 dark:divide-white/5">
-              <!-- Populated via ctldrive-index.js -->
-            </tbody>
-          </table>
+        <!-- 3. SEPARATE DATA TABLES (IT & CE) -->
+        <div class="flex-1 min-h-0 overflow-auto ctldrive-custom-scroll space-y-4 pr-0.5">
+
+          <!-- IT DEPARTMENT TABLE -->
+          <section id="itSectionWrapper" class="rounded-2xl border border-black/5 dark:border-white/10 bg-white/40 dark:bg-black/20 overflow-hidden">
+            <div class="px-3.5 py-2.5 bg-indigo-500/10 dark:bg-indigo-500/15 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">IT Department</h2>
+              </div>
+              <span id="itCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">0 records</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100/95 dark:bg-slate-900/95 text-[10.5px] uppercase tracking-wider text-[var(--text-muted)] border-b border-black/10 dark:border-white/10">
+                  <tr>
+                    <th class="py-2.5 px-3">#</th>
+                    <th class="py-2.5 px-3">Date</th>
+                    <th class="py-2.5 px-3">Faculty</th>
+                    <th class="py-2.5 px-3">Dept</th>
+                    <th class="py-2.5 px-3">Folder</th>
+                    <th class="py-2.5 px-3 text-center">Folders</th>
+                    <th class="py-2.5 px-3 text-center">Non-Empty</th>
+                    <th class="py-2.5 px-3 text-center">Empty</th>
+                    <th class="py-2.5 px-3 text-center">Docs</th>
+                  </tr>
+                </thead>
+                <tbody id="itSummaryTableBody" class="divide-y divide-black/5 dark:divide-white/5">
+                  <!-- Populated via ctldrive-index.js -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- CE DEPARTMENT TABLE -->
+          <section id="ceSectionWrapper" class="rounded-2xl border border-black/5 dark:border-white/10 bg-white/40 dark:bg-black/20 overflow-hidden">
+            <div class="px-3.5 py-2.5 bg-violet-500/10 dark:bg-violet-500/15 border-b border-black/5 dark:border-white/10 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span>
+                <h2 class="text-xs font-extrabold uppercase tracking-wider text-violet-700 dark:text-violet-300">CE Department</h2>
+              </div>
+              <span id="ceCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-violet-500/15 text-violet-700 dark:text-violet-300">0 records</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="bg-slate-100/95 dark:bg-slate-900/95 text-[10.5px] uppercase tracking-wider text-[var(--text-muted)] border-b border-black/10 dark:border-white/10">
+                  <tr>
+                    <th class="py-2.5 px-3">#</th>
+                    <th class="py-2.5 px-3">Date</th>
+                    <th class="py-2.5 px-3">Faculty</th>
+                    <th class="py-2.5 px-3">Dept</th>
+                    <th class="py-2.5 px-3">Folder</th>
+                    <th class="py-2.5 px-3 text-center">Folders</th>
+                    <th class="py-2.5 px-3 text-center">Non-Empty</th>
+                    <th class="py-2.5 px-3 text-center">Empty</th>
+                    <th class="py-2.5 px-3 text-center">Docs</th>
+                  </tr>
+                </thead>
+                <tbody id="ceSummaryTableBody" class="divide-y divide-black/5 dark:divide-white/5">
+                  <!-- Populated via ctldrive-index.js -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
         </div>
 
         <!-- 4. BOTTOM PAGINATION & METRICS FOOTER (Matches Report & Zero Student) -->
