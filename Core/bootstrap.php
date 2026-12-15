@@ -29,7 +29,11 @@ if (!defined('SECURE_ACCESS')) {
 set_include_path(get_include_path() . PATH_SEPARATOR . APP_PATH . '/Views/partials' . PATH_SEPARATOR . APP_PATH . '/Services' . PATH_SEPARATOR . BASE_PATH);
 
 // 3. Dynamic Subdirectory-Aware BASE_URL
-$protocol = (!empty($_SERVER['HTTPS']) && ($_SERVER['HTTPS'] === 'on' || $_SERVER['HTTPS'] === '1') || (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443)) ? "https://" : "http://";
+$protocol = (
+    (!empty($_SERVER['HTTPS']) && ($_SERVER['HTTPS'] === 'on' || $_SERVER['HTTPS'] === '1')) ||
+    (isset($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443) ||
+    (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https')
+) ? "https://" : "http://";
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $baseUrl = $protocol . $host;
 

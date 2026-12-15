@@ -45,4 +45,7 @@ return [
 
     'auto_sync_enabled' => 1, // Toggle: 1 to enable automatic background live sheet sync, 0 to disable
     'auto_sync_interval' => 300, // Auto-sync interval in seconds (default: 60)
+
+    // Production Portal URL used in outgoing emails (prevents localhost links when sent from local XAMPP)
+    'portal_url' => 'https://engineering.gt.tc',
 ];

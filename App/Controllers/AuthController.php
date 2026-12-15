@@ -978,7 +978,12 @@ class AuthController extends Controller
         $brandName    = function_exists('get_portal_brand_name') ? get_portal_brand_name() : 'Engineering Dept CE & IT';
         $deptFullName = ($deptCode === 'CE') ? 'DEPARTMENT OF COMPUTER ENGINEERING' : 'DEPARTMENT OF INFORMATION TECHNOLOGY';
         $portalName   = 'Engineering Dept CE & IT';
-        $loginUrl     = function_exists('base_url') ? base_url('login') : 'http://localhost/It/login';
+        $cfgFile      = defined('CONFIG_PATH') ? CONFIG_PATH . '/app.php' : dirname(__DIR__, 2) . '/config/app.php';
+        $cfgData      = file_exists($cfgFile) ? (include $cfgFile) : [];
+        $portalUrl    = trim((string)($cfgData['portal_url'] ?? ''));
+        $loginUrl     = $portalUrl !== ''
+            ? rtrim($portalUrl, '/') . '/login'
+            : (function_exists('base_url') ? base_url('login') : 'https://engineering.gt.tc/login');
 
         $name        = htmlspecialchars($user['name'] ?? 'Faculty Member');
         $username    = htmlspecialchars($user['username'] ?? '');
