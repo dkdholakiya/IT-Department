@@ -103,6 +103,12 @@
                     "name": "Autonomous Copilot Directives",
                     "description": "Execute AI agritech copilot directives and voice commands",
                     "type": "edit"
+                },
+                {
+                    "id": "dashboard.nexzi_ai",
+                    "name": "Nexzi AI Assistant",
+                    "description": "Access the Nexzi AI assistant button and query portal data on the dashboard",
+                    "type": "view"
                 }
             ]
         },
@@ -523,6 +529,7 @@
                 "dashboard.co2_enrich",
                 "dashboard.cameras",
                 "dashboard.copilot",
+                "dashboard.nexzi_ai",
                 "calendar.view",
                 "calendar.print",
                 "calendar.copy",

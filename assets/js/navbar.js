@@ -405,12 +405,21 @@
       });
     }
 
-    // 7. Voice Command Mock
+    // 7. Voice Command Mock & Navbar NEXZI fallback navigation on non-dashboard pages
     ['voiceCommandBtn', 'mobileVoiceBtn'].forEach((id) => {
       const btn = document.getElementById(id);
       if (btn) {
         btn.addEventListener('click', () => {
           showPortalToast('🎙️ NEXZI Voice Assistant: Listening for commands...');
+        });
+      }
+    });
+    ['aiAssistantBtn', 'mobileAiAssistantBtn'].forEach((id) => {
+      const btn = document.getElementById(id);
+      if (btn && !document.getElementById('nexziAiModal')) {
+        btn.addEventListener('click', () => {
+          const href = btn.getAttribute('data-nexzi-href');
+          if (href) window.location.href = href;
         });
       }
     });

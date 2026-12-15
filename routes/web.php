@@ -52,6 +52,12 @@ $r->addRoute('GET', '/analytics.php', 'DashboardController@analytics');
 $r->addRoute(['GET', 'OPTIONS'], '/api/dashboard/metrics', 'DashboardController@apiMetrics');
 $r->addRoute(['GET', 'OPTIONS'], '/api/dashboard/metrics.php', 'DashboardController@apiMetrics');
 
+// ── Nexzi AI Assistant (Permission-Gated) ──
+$r->addRoute(['GET', 'OPTIONS'], '/api/nexzi/summary', 'NexziController@summary');
+$r->addRoute(['GET', 'OPTIONS'], '/api/nexzi/summary.php', 'NexziController@summary');
+$r->addRoute(['POST', 'OPTIONS'], '/api/nexzi/ask', 'NexziController@ask');
+$r->addRoute(['POST', 'OPTIONS'], '/api/nexzi/ask.php', 'NexziController@ask');
+
 // ── Settings & Roles Management ──
 $r->addRoute('GET', '/settings', 'SettingController@index');
 $r->addRoute('GET', '/settings.php', 'SettingController@index');

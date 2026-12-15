@@ -149,14 +149,16 @@ $sessionExpiresAt = $isLoggedIn && method_exists('Core\Auth', 'sessionExpiresAt'
           <span>Portal</span>
         </a>
 
+        <?php if (\Core\Auth::can('dashboard.nexzi_ai')): ?>
         <!-- NEXZI AI Button -->
-        <button id="aiAssistantBtn" type="button" class="h-10 px-4 rounded-full ai-assistant-btn flex items-center gap-2 text-[13px] font-bold tracking-tight shrink-0">
+        <button id="aiAssistantBtn" type="button" class="h-10 px-4 rounded-full ai-assistant-btn flex items-center gap-2 text-[13px] font-bold tracking-tight shrink-0 cursor-pointer" data-nexzi-href="<?php echo htmlspecialchars(function_exists('base_url') ? base_url('/dashboard?nexzi=1') : './dashboard?nexzi=1'); ?>">
           <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
             <path stroke-linecap="round" stroke-linejoin="round" d="M20 3v4M22 5h-4"/>
           </svg>
           <span>NEXZI</span>
         </button>
+        <?php endif; ?>
 
         <!-- Card 1: Separate Notification Bell Card (In its own glass pill) -->
         <button
@@ -375,12 +377,14 @@ $sessionExpiresAt = $isLoggedIn && method_exists('Core\Auth', 'sessionExpiresAt'
   <div id="mobileSearchContainer" class="hidden md:hidden mt-2.5 pt-2.5 border-t border-black/10 space-y-2.5">
     <!-- Row B: AI Assistant + Alerts + Dark/Light Mode -->
     <div class="flex items-center justify-between gap-2">
-      <button id="mobileAiAssistantBtn" type="button" class="flex-1 h-10 px-3.5 rounded-full ai-assistant-btn flex items-center justify-center gap-2 text-xs font-bold">
+      <?php if (\Core\Auth::can('dashboard.nexzi_ai')): ?>
+      <button id="mobileAiAssistantBtn" type="button" class="flex-1 h-10 px-3.5 rounded-full ai-assistant-btn flex items-center justify-center gap-2 text-xs font-bold cursor-pointer" data-nexzi-href="<?php echo htmlspecialchars(function_exists('base_url') ? base_url('/dashboard?nexzi=1') : './dashboard?nexzi=1'); ?>">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
         </svg>
         <span>NEXZI</span>
       </button>
+      <?php endif; ?>
 
       <button id="mobileNotifBtn" type="button" class="h-10 px-3 rounded-full side-menu-glass flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] relative" aria-label="Mobile Notifications">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
