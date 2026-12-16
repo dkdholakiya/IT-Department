@@ -148,6 +148,20 @@ $canUseNexziAi = \Core\Auth::can('dashboard.nexzi_ai');
     .nexzi-bot-thinking .nexzi-bot-eye {
       animation: nexziEyeThink 0.75s ease-in-out infinite;
     }
+    @keyframes nexziBtnGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(var(--color-primary-rgb, 124, 58, 237), 0.45); }
+      50%      { box-shadow: 0 0 0 8px rgba(var(--color-primary-rgb, 124, 58, 237), 0); }
+    }
+    .nexzi-btn-attract {
+      animation: nexziBtnGlow 2s ease-in-out infinite;
+    }
+    @keyframes nexziCalloutFloat {
+      0%, 100% { transform: translateY(0px); }
+      50%      { transform: translateY(-4px); }
+    }
+    .nexzi-callout-bubble {
+      animation: nexziMsgIn 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards, nexziCalloutFloat 3s ease-in-out 0.4s infinite;
+    }
   </style>
   <div id="nexziAiModal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/45 backdrop-blur-md" role="dialog" aria-modal="true" aria-labelledby="nexziAiTitle">
     <div

@@ -338,7 +338,47 @@
     }
   }
 
+  function dismissAttractCallout() {
+    const callout = document.getElementById('nexziAttractCallout');
+    if (callout) {
+      callout.classList.add('hidden');
+    }
+    openBtn.classList.remove('nexzi-btn-attract');
+    const navBtn = document.getElementById('aiAssistantBtn');
+    if (navBtn) navBtn.classList.remove('nexzi-btn-attract');
+    try { sessionStorage.setItem('nexzi_callout_seen', '1'); } catch (e) {}
+  }
+
+  function initAttractCallout() {
+    const callout = document.getElementById('nexziAttractCallout');
+    const closeCallout = document.getElementById('nexziCalloutClose');
+    if (!callout) return;
+
+    let seen = false;
+    try { seen = sessionStorage.getItem('nexzi_callout_seen') === '1'; } catch (e) {}
+    if (seen) return;
+
+    setTimeout(function () {
+      if (!modal.classList.contains('hidden')) return;
+      callout.classList.remove('hidden');
+      openBtn.classList.add('nexzi-btn-attract');
+      const navBtn = document.getElementById('aiAssistantBtn');
+      if (navBtn) navBtn.classList.add('nexzi-btn-attract');
+    }, 900);
+
+    if (closeCallout) {
+      closeCallout.addEventListener('click', function (e) {
+        e.stopPropagation();
+        dismissAttractCallout();
+      });
+    }
+
+    // Auto-fade callout gently after 10 seconds so it never clutters the dashboard
+    setTimeout(dismissAttractCallout, 11000);
+  }
+
   function openModal() {
+    dismissAttractCallout();
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     requestAnimationFrame(function () {
@@ -394,4 +434,6 @@
     e.preventDefault();
     askQuestion(input.value);
   });
+
+  initAttractCallout();
 })();

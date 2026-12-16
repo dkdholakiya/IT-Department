@@ -150,14 +150,34 @@ $sessionExpiresAt = $isLoggedIn && method_exists('Core\Auth', 'sessionExpiresAt'
         </a>
 
         <?php if (\Core\Auth::can('dashboard.nexzi_ai')): ?>
-        <!-- NEXZI AI Button -->
-        <button id="aiAssistantBtn" type="button" class="h-10 px-4 rounded-full ai-assistant-btn flex items-center gap-2 text-[13px] font-bold tracking-tight shrink-0 cursor-pointer" data-nexzi-href="<?php echo htmlspecialchars(function_exists('base_url') ? base_url('/dashboard?nexzi=1') : './dashboard?nexzi=1'); ?>">
-          <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
-            <path stroke-linecap="round" stroke-linejoin="round" d="M20 3v4M22 5h-4"/>
-          </svg>
-          <span>NEXZI</span>
-        </button>
+        <!-- NEXZI AI Button + Non-intrusive Welcome Callout -->
+        <div class="relative inline-flex items-center shrink-0">
+          <button id="aiAssistantBtn" type="button" class="h-10 px-4 rounded-full ai-assistant-btn flex items-center gap-2 text-[13px] font-bold tracking-tight shrink-0 cursor-pointer" data-nexzi-href="<?php echo htmlspecialchars(function_exists('base_url') ? base_url('/dashboard?nexzi=1') : './dashboard?nexzi=1'); ?>">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 3v4M22 5h-4"/>
+            </svg>
+            <span>NEXZI</span>
+          </button>
+
+          <div id="nexziAttractCallout" class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-3 w-64 z-50 pointer-events-auto" role="status">
+            <div
+              class="nexzi-callout-bubble relative px-3.5 py-2.5 rounded-2xl border border-[var(--glass-border-strong)] backdrop-blur-xl text-left"
+              style="background: var(--glass-surface-strong); box-shadow: var(--glass-shadow);"
+            >
+              <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 border-l border-t border-[var(--glass-border-strong)]" style="background: var(--glass-surface-strong);"></div>
+              <div class="flex items-start justify-between gap-2">
+                <div class="flex items-start gap-2 min-w-0">
+                  <span class="w-2 h-2 rounded-full bg-[var(--color-primary)] mt-1.5 shrink-0 animate-ping"></span>
+                  <p class="text-[11.5px] leading-snug font-medium text-[var(--text-primary)]">
+                    <span class="font-bold text-[var(--text-accent)]">Nexzi AI is ready!</span> Click here to ask about faculty, free slots &amp; alerts.
+                  </p>
+                </div>
+                <button type="button" id="nexziCalloutClose" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs leading-none p-0.5 cursor-pointer shrink-0" aria-label="Dismiss tip">&times;</button>
+              </div>
+            </div>
+          </div>
+        </div>
         <?php endif; ?>
 
         <!-- Card 1: Separate Notification Bell Card (In its own glass pill) -->
