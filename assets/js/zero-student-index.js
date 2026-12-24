@@ -40,6 +40,7 @@
   const resetFiltersBtn = document.getElementById('resetFiltersBtn');
   const refreshRecordsBtn = document.getElementById('refreshRecordsBtn');
   const exportExcelBtn = document.getElementById('exportExcelBtn');
+  const exportPdfBtn = document.getElementById('exportPdfBtn');
 
   // Modals
   const viewRecordModal = document.getElementById('viewRecordModal');
@@ -228,9 +229,12 @@
       refreshRecordsBtn.addEventListener('click', fetchRecordsFromServer);
     }
 
-    // Export to Excel
+    // Export to Excel / PDF
     if (exportExcelBtn) {
       exportExcelBtn.addEventListener('click', exportToExcel);
+    }
+    if (exportPdfBtn) {
+      exportPdfBtn.addEventListener('click', exportToPdf);
     }
 
     // Page Size Selector
@@ -515,8 +519,8 @@
     if (activeDeptText) {
       activeDeptText.textContent =
         activeDept === 'Information Technology' ? 'Information Technology' :
-        activeDept === 'Computer Engineering' ? 'Computer Engineering' :
-        'All Departments';
+          activeDept === 'Computer Engineering' ? 'Computer Engineering' :
+            'All Departments';
     }
 
     const hasActiveFilters = (activeDept !== 'all') ||
@@ -1185,7 +1189,141 @@
     }
   }
 
-  // --- EXPORT TO EXCEL VIA SHEETJS ---
+  function escapeZeroHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function isZeroDeptMatch(record, dept) {
+    const d = String(record.department || '').toUpperCase();
+    const b = String(record.branch || '').toUpperCase();
+    if (dept === 'IT') {
+      return d === 'IT' || d.includes('INFORMATION') || /\bIT\b/.test(d) || b.includes('(IT)') || b.includes('ICT');
+    }
+    if (dept === 'CE') {
+      return d === 'CE' || d.includes('COMPUTER') || /\bCE\b/.test(d) || b.includes('(CE)') || b.includes('CSE');
+    }
+    return false;
+  }
+
+  function getZeroExportMeta() {
+    const brandName = window.PORTAL_BRAND_NAME || 'Engineering Dept CE & IT';
+    const deptLabel = activeDept === 'all'
+      ? 'ALL'
+      : (activeDept === 'Information Technology' ? 'IT' : (activeDept === 'Computer Engineering' ? 'CE' : activeDept));
+    const filterParts = [
+      `Date: ${selectedDate || 'All Dates'}`,
+      `Dept: ${deptLabel}`
+    ];
+    if (selectedSem) filterParts.push(`Sem: ${selectedSem}`);
+    if (selectedFaculty) filterParts.push(`Faculty: ${selectedFaculty}`);
+    if (searchQuery) filterParts.push(`Search: "${searchQuery}"`);
+
+    const generatedAt = new Date().toLocaleString('en-IN', {
+      year: 'numeric',
+      month: 'short',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+    return {
+      brandName,
+      logoUrl: window.PORTAL_LOGO_URL || '',
+      filterLabel: filterParts.join(' | '),
+      generatedAt
+    };
+  }
+
+  function buildZeroExcelSheet(title, deptRecords, meta) {
+    const headers = [
+      'Index', 'Date', 'Time In', 'Time Out', 'Department', 'Semester',
+      'Branch', 'Room', 'Subject', 'Faculty Initials', 'Faculty Name',
+      'Faculty Email', 'No. of Students', 'Remarks', 'Faculty Claim',
+      'Claim Status', 'Claimed At', 'Claimed By', 'Claim Edited At',
+      'Claim Edited By', 'CC Emails', 'Created At'
+    ];
+    let totalStudents = 0;
+    let claimedCount = 0;
+    const rows = deptRecords.map((r, i) => {
+      const stu = Number(r.students || 0);
+      totalStudents += isNaN(stu) ? 0 : stu;
+      const status = r.claimStatus || (r.facultyClaim ? 'Claimed' : 'Pending');
+      if (String(status).toLowerCase() === 'claimed') claimedCount++;
+      return [
+        i + 1,
+        r.dateFormatted || r.date || '',
+        r.timeInFormatted || r.timeIn || '',
+        r.timeOutFormatted || r.timeOut || '',
+        r.department || '',
+        r.semester || '',
+        r.branch || '',
+        r.room || '',
+        r.subject || '',
+        r.facultyInitials || '',
+        r.facultyName || '',
+        r.facultyEmail || '',
+        isNaN(stu) ? 0 : stu,
+        r.remarks || '',
+        r.facultyClaim || '',
+        status,
+        r.claimedAt ? new Date(r.claimedAt).toLocaleString() : '',
+        r.claimedBy || '',
+        r.claimEditedAt ? new Date(r.claimEditedAt).toLocaleString() : '',
+        r.claimEditedBy || '',
+        r.cc || '',
+        r.createdAt || ''
+      ];
+    });
+
+    const aoa = [
+      [`${meta.brandName} — CE & IT Academic Portal`],
+      [`Zero Student Report — ${title} Incident Logs`],
+      [`${meta.filterLabel} | Generated: ${meta.generatedAt} | Incidents: ${deptRecords.length} | Claimed: ${claimedCount}`],
+      [],
+      headers,
+      ...rows,
+      ['', '', '', '', 'TOTAL', '', '', '', '', '', `Incidents: ${deptRecords.length}`, '', totalStudents, '', '', `Claimed: ${claimedCount}`, '', '', '', '', '', '']
+    ];
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    ws['!merges'] = [
+      { s: { r: 0, c: 0 }, e: { r: 0, c: 21 } },
+      { s: { r: 1, c: 0 }, e: { r: 1, c: 21 } },
+      { s: { r: 2, c: 0 }, e: { r: 2, c: 21 } },
+      { s: { r: 3, c: 0 }, e: { r: 3, c: 21 } }
+    ];
+    ws['!cols'] = [
+      { wch: 7 },  // Index
+      { wch: 14 }, // Date
+      { wch: 12 }, // Time In
+      { wch: 12 }, // Time Out
+      { wch: 22 }, // Department
+      { wch: 10 }, // Semester
+      { wch: 24 }, // Branch
+      { wch: 10 }, // Room
+      { wch: 12 }, // Subject
+      { wch: 15 }, // Faculty Initials
+      { wch: 24 }, // Faculty Name
+      { wch: 26 }, // Faculty Email
+      { wch: 14 }, // No. of Students
+      { wch: 30 }, // Remarks
+      { wch: 34 }, // Faculty Claim
+      { wch: 14 }, // Claim Status
+      { wch: 22 }, // Claimed At
+      { wch: 22 }, // Claimed By
+      { wch: 22 }, // Claim Edited At
+      { wch: 22 }, // Claim Edited By
+      { wch: 36 }, // CC Emails
+      { wch: 24 }  // Created At
+    ];
+    ws['!autofilter'] = { ref: `A5:V${5 + deptRecords.length}` };
+    return ws;
+  }
+
+  // --- EXPORT TO EXCEL VIA SHEETJS (SEPARATE IT & CE SHEETS) ---
   function exportToExcel() {
     if (typeof XLSX === 'undefined') {
       showToast('Excel exporter library loading, please retry in a second.', 'error');
@@ -1197,65 +1335,304 @@
       return;
     }
 
-    const exportRows = filteredRecords.map((r, i) => ({
-      'Sr No': i + 1,
-      'Date': r.dateFormatted || r.date || '',
-      'Time In': r.timeInFormatted || r.timeIn || '',
-      'Time Out': r.timeOutFormatted || r.timeOut || '',
-      'Department': r.department || '',
-      'Semester': r.semester || '',
-      'Branch': r.branch || '',
-      'Room': r.room || '',
-      'Subject': r.subject || '',
-      'Faculty Initials': r.facultyInitials || '',
-      'Faculty Name': r.facultyName || '',
-      'Faculty Email': r.facultyEmail || '',
-      'No. of Students': r.students || '0',
-      'Remarks': r.remarks || '',
-      'Faculty Claim': r.facultyClaim || '',
-      'Claim Status': r.claimStatus || (r.facultyClaim ? 'Claimed' : 'Pending'),
-      'Claimed At': r.claimedAt ? new Date(r.claimedAt).toLocaleString() : '',
-      'Claimed By': r.claimedBy || '',
-      'Claim Edited At': r.claimEditedAt ? new Date(r.claimEditedAt).toLocaleString() : '',
-      'Claim Edited By': r.claimEditedBy || '',
-      'CC Emails': r.cc || '',
-      'Created At': r.createdAt || ''
-    }));
+    const meta = getZeroExportMeta();
+    const itRecords = filteredRecords.filter(r => isZeroDeptMatch(r, 'IT'));
+    const ceRecords = filteredRecords.filter(r => isZeroDeptMatch(r, 'CE'));
+    const otherRecords = filteredRecords.filter(r => !isZeroDeptMatch(r, 'IT') && !isZeroDeptMatch(r, 'CE'));
 
-    const worksheet = XLSX.utils.json_to_sheet(exportRows);
     const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, worksheet, 'Zero_Student_Logs');
+    if (itRecords.length > 0) {
+      XLSX.utils.book_append_sheet(workbook, buildZeroExcelSheet('IT Department', itRecords, meta), 'IT Department');
+    }
+    if (ceRecords.length > 0) {
+      XLSX.utils.book_append_sheet(workbook, buildZeroExcelSheet('CE Department', ceRecords, meta), 'CE Department');
+    }
+    if (otherRecords.length > 0 || (itRecords.length === 0 && ceRecords.length === 0)) {
+      const fallbackRows = otherRecords.length > 0 ? otherRecords : filteredRecords;
+      XLSX.utils.book_append_sheet(workbook, buildZeroExcelSheet('Other Departments', fallbackRows, meta), 'Zero_Student_Logs');
+    }
 
-    // Auto-size columns
-    const colWidths = [
-      { wch: 6 },  // Sr No
-      { wch: 14 }, // Date
-      { wch: 12 }, // Time In
-      { wch: 12 }, // Time Out
-      { wch: 22 }, // Department
-      { wch: 10 }, // Semester
-      { wch: 24 }, // Branch
-      { wch: 10 }, // Room
-      { wch: 10 }, // Subject
-      { wch: 16 }, // Faculty Initials
-      { wch: 24 }, // Faculty Name
-      { wch: 24 }, // Faculty Email
-      { wch: 14 }, // No. of Students
-      { wch: 30 }, // Remarks
-      { wch: 36 }, // Faculty Claim
-      { wch: 14 }, // Claim Status
-      { wch: 22 }, // Claimed At
-      { wch: 22 }, // Claimed By
-      { wch: 22 }, // Claim Edited At
-      { wch: 22 }, // Claim Edited By
-      { wch: 40 }, // CC Emails
-      { wch: 24 }  // Created At
-    ];
-    worksheet['!cols'] = colWidths;
-
-    const dateStr = new Date().toISOString().split('T')[0];
+    const dateStr = selectedDate || new Date().toISOString().split('T')[0];
     XLSX.writeFile(workbook, `Zero_Student_Incidents_${dateStr}.xlsx`);
-    showToast(`Exported ${exportRows.length} incident records to Excel!`);
+    showToast(`Exported ${filteredRecords.length} incident records to Excel!`);
+  }
+
+  function loadZeroLogoDataUrl(url) {
+    return new Promise((resolve) => {
+      if (!url) {
+        resolve(null);
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 128;
+          canvas.height = img.naturalHeight || 128;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        } catch (_err) {
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+      img.src = url;
+    });
+  }
+
+  function buildZeroPdfSectionHtml(title, deptRecords, accentHex, startIndex, totalCount, summaryStats, showFooterTotal) {
+    const cellBorder = 'border:1px solid #94a3b8;';
+    const thBorder = 'border:1px solid rgba(255,255,255,0.35);';
+    const cellPad = '3.5px 5px';
+    const numPad = '3.5px 4px';
+
+    const rowsHtml = deptRecords.map((r, i) => {
+      const rowBg = i % 2 === 1 ? '#f8fafc' : '#ffffff';
+      const dateTxt = escapeZeroHtml(r.dateFormatted || r.date || '-');
+      const timeTxt = [r.timeInFormatted || r.timeIn || '', r.timeOutFormatted || r.timeOut || ''].filter(Boolean).join(' – ');
+      const semBranch = [r.semester ? `Sem ${r.semester}` : '', r.branch || ''].filter(Boolean).join(' • ');
+      const roomSub = [r.room ? `Room ${r.room}` : '', r.subject || ''].filter(Boolean).join(' • ');
+      const status = r.claimStatus || (r.facultyClaim ? 'Claimed' : 'Pending');
+      const isClaimed = String(status).toLowerCase() === 'claimed';
+      const statusColor = isClaimed ? '#059669' : '#d97706';
+      const claimDetail = r.facultyClaim ? `<div style="font-size:8.5px;color:#475569;margin-top:1px;">${escapeZeroHtml(r.facultyClaim)}</div>` : '';
+
+      return `
+        <tr style="background:${rowBg};">
+          <td style="padding:${numPad};${cellBorder}text-align:center;color:#64748b;">${startIndex + i + 1}</td>
+          <td style="padding:${numPad};${cellBorder}text-align:center;line-height:1.2;">
+            <div style="font-weight:600;color:#0f172a;white-space:nowrap;">${dateTxt}</div>
+            <div style="font-size:8.5px;color:#64748b;">${escapeZeroHtml(timeTxt || '-')}</div>
+          </td>
+          <td style="padding:${cellPad};${cellBorder}word-break:break-word;line-height:1.2;">
+            <div style="font-weight:700;color:#0f172a;">${escapeZeroHtml(r.facultyName || r.facultyInitials || '-')}</div>
+            <div style="font-size:8.5px;color:#64748b;margin-top:1px;">${escapeZeroHtml(r.facultyEmail || '')}</div>
+          </td>
+          <td style="padding:${cellPad};${cellBorder}word-break:break-word;line-height:1.2;">
+            <div style="font-weight:600;color:#334155;">${escapeZeroHtml(semBranch || '-')}</div>
+            <div style="font-size:8.5px;color:#64748b;margin-top:1px;">${escapeZeroHtml(roomSub || '')}</div>
+          </td>
+          <td style="padding:${numPad};${cellBorder}text-align:center;font-weight:700;color:#dc2626;">${Number(r.students || 0)}</td>
+          <td style="padding:${cellPad};${cellBorder}word-break:break-word;color:#334155;">${escapeZeroHtml(r.remarks || '-')}</td>
+          <td style="padding:${cellPad};${cellBorder}word-break:break-word;line-height:1.2;">
+            <div style="font-weight:700;color:${statusColor};">${escapeZeroHtml(status)}</div>
+            ${claimDetail}
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    const footerHtml = showFooterTotal ? `
+      <tfoot>
+        <tr style="background:#e2e8f0;font-weight:700;color:#0f172a;">
+          <td colspan="4" style="padding:5px 6px;${cellBorder}text-align:right;">Department Total (${totalCount} incidents)</td>
+          <td style="padding:5px 4px;${cellBorder}text-align:center;color:#dc2626;">${summaryStats.totalStudents}</td>
+          <td colspan="2" style="padding:5px 6px;${cellBorder}text-align:center;">Claimed: <span style="color:#059669;">${summaryStats.claimed}</span> &nbsp;|&nbsp; Pending: <span style="color:#d97706;">${summaryStats.pending}</span></td>
+        </tr>
+      </tfoot>
+    ` : '';
+
+    return `
+      <div style="width:100%;">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;margin-bottom:6px;background:#f1f5f9;border-left:4px solid ${accentHex};border-radius:4px;">
+          <div>
+            <div style="font-size:13.5px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.4px;">${escapeZeroHtml(title)}</div>
+            <div style="font-size:10px;color:#475569;margin-top:1px;">Total Incidents: <strong>${totalCount}</strong></div>
+          </div>
+          <div style="font-size:10px;color:#334155;text-align:right;">
+            Students: <strong style="color:#dc2626;">${summaryStats.totalStudents}</strong> &nbsp;|&nbsp;
+            <span style="color:#059669;">Claimed: <strong>${summaryStats.claimed}</strong></span> &nbsp;|&nbsp;
+            <span style="color:#d97706;">Pending: <strong>${summaryStats.pending}</strong></span>
+          </div>
+        </div>
+        <table style="width:100%;box-sizing:border-box;table-layout:fixed;border-collapse:separate;border-spacing:2px;border:1.5px solid #475569;background:#ffffff;font-size:10.5px;line-height:1.25;">
+          <thead>
+            <tr style="background:${accentHex};color:#ffffff;font-size:11px;">
+              <th style="width:6%;padding:6px 4px;${thBorder}text-align:center;">Index</th>
+              <th style="width:14%;padding:6px 4px;${thBorder}text-align:center;">Date &amp; Time</th>
+              <th style="padding:6px 6px;${thBorder}text-align:left;">Faculty</th>
+              <th style="width:20%;padding:6px 6px;${thBorder}text-align:left;">Class / Room</th>
+              <th style="width:8%;padding:6px 4px;${thBorder}text-align:center;">Students</th>
+              <th style="width:14%;padding:6px 6px;${thBorder}text-align:left;">Remarks</th>
+              <th style="width:15%;padding:6px 6px;${thBorder}text-align:left;">Faculty Claim</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="background:#ffffff;">
+              <td colspan="7" style="height:8px;padding:3px 6px;${cellBorder}">&nbsp;</td>
+            </tr>
+            ${rowsHtml}
+          </tbody>
+          ${footerHtml}
+        </table>
+      </div>
+    `;
+  }
+
+  function applyZeroPdfHeaderAndFooter(pdf, meta, logoDataUrl) {
+    const totalPages = pdf.internal.getNumberOfPages();
+    const pageWidth = pdf.internal.pageSize.getWidth();
+    const pageHeight = pdf.internal.pageSize.getHeight();
+    const marginX = 5;
+
+    for (let i = 1; i <= totalPages; i++) {
+      pdf.setPage(i);
+
+      let textX = marginX;
+      if (logoDataUrl) {
+        try {
+          pdf.addImage(logoDataUrl, 'PNG', marginX, 5.5, 11.5, 11.5);
+          textX = marginX + 14.5;
+        } catch (_err) {
+          textX = marginX;
+        }
+      }
+
+      pdf.setFont('times', 'bold');
+      pdf.setFontSize(13.5);
+      pdf.setTextColor(15, 23, 42);
+      pdf.text(meta.brandName, textX, 10.5);
+
+      pdf.setFont('times', 'normal');
+      pdf.setFontSize(10);
+      pdf.setTextColor(71, 85, 105);
+      pdf.text('Zero Student Report — Incident Logs', textX, 15.5);
+
+      pdf.setFont('times', 'normal');
+      pdf.setFontSize(9);
+      pdf.setTextColor(71, 85, 105);
+      pdf.text(meta.filterLabel, pageWidth - marginX, 10.5, { align: 'right' });
+      pdf.setTextColor(100, 116, 139);
+      pdf.text(`Generated: ${meta.generatedAt}`, pageWidth - marginX, 15.5, { align: 'right' });
+
+      pdf.setDrawColor(203, 213, 225);
+      pdf.setLineWidth(0.4);
+      pdf.line(marginX, 19.5, pageWidth - marginX, 19.5);
+
+      pdf.setDrawColor(203, 213, 225);
+      pdf.setLineWidth(0.3);
+      pdf.line(marginX, pageHeight - 11.5, pageWidth - marginX, pageHeight - 11.5);
+
+      pdf.setFont('times', 'normal');
+      pdf.setFontSize(9.5);
+      pdf.setTextColor(100, 116, 139);
+      pdf.text(`${meta.brandName} • CE & IT Academic Portal`, marginX, pageHeight - 6.5);
+
+      pdf.setFont('times', 'bold');
+      pdf.setTextColor(51, 65, 85);
+      pdf.text(`Page ${i} of ${totalPages}`, pageWidth - marginX, pageHeight - 6.5, { align: 'right' });
+    }
+  }
+
+  async function exportToPdf() {
+    if (typeof html2pdf === 'undefined') {
+      showToast('PDF exporter library loading, please retry in a second.', 'error');
+      return;
+    }
+
+    if (filteredRecords.length === 0) {
+      showToast('No records available to export.', 'error');
+      return;
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      await document.fonts.ready;
+    }
+
+    const meta = getZeroExportMeta();
+    const logoDataUrl = await loadZeroLogoDataUrl(meta.logoUrl);
+
+    const itRecords = filteredRecords.filter(r => isZeroDeptMatch(r, 'IT'));
+    const ceRecords = filteredRecords.filter(r => isZeroDeptMatch(r, 'CE'));
+    const otherRecords = filteredRecords.filter(r => !isZeroDeptMatch(r, 'IT') && !isZeroDeptMatch(r, 'CE'));
+
+    const deptGroups = [];
+    if (itRecords.length > 0) deptGroups.push({ title: 'IT Department', records: itRecords, color: '#312e81' });
+    if (ceRecords.length > 0) deptGroups.push({ title: 'CE Department', records: ceRecords, color: '#4c1d95' });
+    if (otherRecords.length > 0) deptGroups.push({ title: 'Other Departments', records: otherRecords, color: '#1e293b' });
+
+    const themeFont = window.PORTAL_FONT_FAMILY
+      || (window.getComputedStyle && getComputedStyle(document.body).fontFamily)
+      || "'PT Serif', Georgia, 'Times New Roman', serif";
+
+    const emptyPlaceholder = document.createElement('div');
+    const pdf = await html2pdf().set({
+      jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    }).from(emptyPlaceholder).toPdf().get('pdf');
+
+    const marginTop = 21.5;
+    const pageFullWidth = 210;
+    const maxContentHeight = 262.5;
+    const chunkSize = 20;
+    let pageAdded = false;
+
+    for (const grp of deptGroups) {
+      const summaryStats = grp.records.reduce((acc, r) => {
+        acc.totalStudents += Number(r.students || 0);
+        const status = r.claimStatus || (r.facultyClaim ? 'Claimed' : 'Pending');
+        if (String(status).toLowerCase() === 'claimed') acc.claimed++;
+        else acc.pending++;
+        return acc;
+      }, { totalStudents: 0, claimed: 0, pending: 0 });
+
+      const chunks = [];
+      if (grp.records.length <= 22) {
+        chunks.push(grp.records);
+      } else {
+        for (let i = 0; i < grp.records.length; i += chunkSize) {
+          chunks.push(grp.records.slice(i, i + chunkSize));
+        }
+      }
+
+      for (let cIdx = 0; cIdx < chunks.length; cIdx++) {
+        const chunk = chunks[cIdx];
+        const startIndex = cIdx * chunkSize;
+        const isLastChunk = cIdx === chunks.length - 1;
+        const sectionTitle = chunks.length > 1 ? `${grp.title} (Part ${cIdx + 1}/${chunks.length})` : grp.title;
+
+        const sectionEl = document.createElement('div');
+        sectionEl.style.width = '210mm';
+        sectionEl.style.margin = '0';
+        sectionEl.style.padding = '0 5mm';
+        sectionEl.style.boxSizing = 'border-box';
+        sectionEl.style.background = '#ffffff';
+        sectionEl.style.fontFamily = themeFont;
+        sectionEl.style.color = '#0f172a';
+        sectionEl.innerHTML = `<style>.zero-pdf-root, .zero-pdf-root * { font-family: ${themeFont} !important; box-sizing: border-box; }</style><div class="zero-pdf-root" style="width:100%;">${buildZeroPdfSectionHtml(sectionTitle, chunk, grp.color, startIndex, grp.records.length, summaryStats, isLastChunk)}</div>`;
+
+        const canvas = await html2pdf().set({
+          margin: 0,
+          html2canvas: {
+            scale: 2,
+            useCORS: true,
+            backgroundColor: '#ffffff',
+            scrollX: 0,
+            scrollY: 0
+          }
+        }).from(sectionEl).toCanvas().get('canvas');
+
+        if (pageAdded) {
+          pdf.addPage();
+        }
+        pageAdded = true;
+
+        const drawWidth = pageFullWidth;
+        let drawHeight = (canvas.height * drawWidth) / canvas.width;
+        if (drawHeight > maxContentHeight) {
+          drawHeight = maxContentHeight;
+        }
+
+        const imgData = canvas.toDataURL('image/jpeg', 0.98);
+        pdf.addImage(imgData, 'JPEG', 0, marginTop, drawWidth, drawHeight);
+      }
+    }
+
+    applyZeroPdfHeaderAndFooter(pdf, meta, logoDataUrl);
+    const dateStr = selectedDate || new Date().toISOString().split('T')[0];
+    pdf.save(`Zero_Student_Incidents_${dateStr}.pdf`);
+    showToast(`Exported ${filteredRecords.length} incident records to PDF!`);
   }
 
   // --- TOAST NOTIFICATION UTILITY (Delegates to Universal Top-Right Bootstrap 5 Toast Engine) ---

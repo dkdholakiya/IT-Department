@@ -18,7 +18,7 @@ const facultyData = [
         "link": "",
         "semClass": "",
         "driveLink": "",
-        "status": "active"
+        "status": "inactive"
     },
     {
         "id": "adminit",

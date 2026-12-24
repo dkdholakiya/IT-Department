@@ -58,8 +58,32 @@ include dirname(__DIR__) . '/partials/dashboard-head.php';
                       <option value="https://gmiu.edu.in/gmiu/website/faculty/faculty-of-engineering-amp-technology/under-graduation-computer-science-and-engineering/student-corner">
                         Computer Science &amp; Engineering (UG)
                       </option>
+                      <option value="https://gmiu.edu.in/engineering/under-graduation-computer-science-and-engineering-premium/student-corner">
+                        Computer Science &amp; Engineering (Premium) (UG)
+                      </option>
+                      <option value="https://gmiu.edu.in/engineering/under-graduation-computer-science-and-engineering-hon-in-artificial-intelligence-amp-machine-learning-plm/student-corner">
+                        CSE — Hon. in AI &amp; Machine Learning (PLM) (UG)
+                      </option>
+                      <option value="https://gmiu.edu.in/engineering/under-graduation-computer-science-and-engineering-hon-in-cybersecurity/student-corner">
+                        CSE — Hon. in Cybersecurity (UG)
+                      </option>
+                      <option value="https://gmiu.edu.in/engineering/under-graduation-computer-science-and-engineering-hon-in-advanced-web-technology-plm/student-corner">
+                        CSE — Hon. in Advanced Web Technology (PLM) (UG)
+                      </option>
                       <option value="https://gmiu.edu.in/gmiu/website/faculty/faculty-of-engineering-amp-technology/under-graduation-information-technology/student-corner">
                         Information Technology (UG)
+                      </option>
+                      <option value="https://gmiu.edu.in/engineering/under-graduation-information-technology-plm/student-corner">
+                        Information Technology (PLM) (UG)
+                      </option>
+                      <option value="https://gmiu.edu.in/engineering/under-graduation-information-technology-hon-in-artificial-intelligence-amp-machine-learning-plm/student-corner">
+                        IT — Hon. in AI &amp; Machine Learning (PLM) (UG)
+                      </option>
+                      <option value="https://gmiu.edu.in/engineering/under-graduation-information-technology-hon-in-cybersecurity-plm/student-corner">
+                        IT — Hon. in Cybersecurity (PLM) (UG)
+                      </option>
+                      <option value="https://gmiu.edu.in/engineering/under-graduation-information-technology-hon-in-advanced-web-technology-plm/student-corner">
+                        IT — Hon. in Advanced Web Technology (PLM) (UG)
                       </option>
                       <option value="https://gmiu.edu.in/gmiu/website/faculty/faculty-of-engineering-amp-technology/under-graduation-information-technology/student-corner">
                         Info &amp; Communication Engineering (UG)
@@ -69,11 +93,20 @@ include dirname(__DIR__) . '/partials/dashboard-head.php';
                       <option value="https://gmiu.edu.in/gmiu/website/faculty/faculty-of-engineering-amp-technology/diploma-computer-engineering/student-corner">
                         Computer Engineering (Diploma)
                       </option>
+                      <option value="https://gmiu.edu.in/engineering/diploma-computer-engineering-premium/student-corner">
+                        Computer Engineering (Premium) (Diploma)
+                      </option>
                       <option value="https://gmiu.edu.in/gmiu/website/faculty/faculty-of-engineering-amp-technology/diploma-information-technology/student-corner">
                         Information Technology (Diploma)
                       </option>
+                      <option value="https://gmiu.edu.in/engineering/diploma-information-technology-premium/student-corner">
+                        Information Technology (Premium) (Diploma)
+                      </option>
                       <option value="https://gmiu.edu.in/gmiu/website/faculty/faculty-of-engineering-amp-technology/diploma-computer-science-and-engineering/student-corner">
                         Computer Science &amp; Engineering (Diploma)
+                      </option>
+                      <option value="https://gmiu.edu.in/engineering/diploma-computer-science-and-engineering-plm/student-corner">
+                        Computer Science &amp; Engineering (PLM) (Diploma)
                       </option>
                     </optgroup>
                   </select>

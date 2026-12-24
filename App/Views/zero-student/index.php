@@ -3,10 +3,12 @@ $page_title = 'Zero Student Log Directory — CE & IT Department';
 $page_description = 'Incident directory of timetable sessions where zero students were present as per academic timetable.';
 $page_css = [
     'assets/vendor/flatpickr/flatpickr.min.css',
+    'assets/vendor/bootstrap-icons/bootstrap-icons.min.css',
     'assets/css/zero-student-report.css',
 ];
 $extra_head = '<script src="' . (function_exists('v_asset') ? v_asset('assets/vendor/flatpickr/flatpickr.min.js') : 'assets/vendor/flatpickr/flatpickr.min.js') . '"></script>' .
-              '<script src="' . (function_exists('v_asset') ? v_asset('assets/vendor/xlsx/xlsx.full.min.js') : 'assets/vendor/xlsx/xlsx.full.min.js') . '"></script>';
+              '<script src="' . (function_exists('v_asset') ? v_asset('assets/vendor/xlsx/xlsx.full.min.js') : 'assets/vendor/xlsx/xlsx.full.min.js') . '"></script>' .
+              '<script src="' . (function_exists('v_asset') ? v_asset('assets/vendor/html2pdf/html2pdf.bundle.min.js') : 'assets/vendor/html2pdf/html2pdf.bundle.min.js') . '"></script>';
 include dirname(__DIR__) . '/partials/dashboard-head.php';
 ?>
 
@@ -159,22 +161,26 @@ include dirname(__DIR__) . '/partials/dashboard-head.php';
               <span class="hidden md:inline">Refresh</span>
             </button>
 
-            <!-- Export Excel Button -->
+            <!-- Export Excel & PDF Buttons -->
             <?php if (!class_exists('Core\Auth') || \Core\Auth::can('zero_student.export')): ?>
             <button
               type="button"
               id="exportExcelBtn"
-              class="h-7 sm:h-8 px-2.5 sm:px-3 rounded-xl glass-pill text-[10.5px] sm:text-[11px] font-bold text-[var(--text-primary)] hover:bg-[var(--color-primary)] hover:text-white transition flex items-center gap-1.5 shadow-sm shrink-0 cursor-pointer"
+              class="h-7 sm:h-8 px-2.5 sm:px-3 rounded-xl glass-pill text-[10.5px] sm:text-[11px] font-bold text-emerald-700 dark:text-emerald-400 hover:bg-emerald-600 hover:text-white transition flex items-center gap-1.5 shadow-sm shrink-0 cursor-pointer"
               title="Export filtered records to Excel"
             >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-                <polyline points="14 2 14 8 20 8"></polyline>
-                <line x1="16" y1="13" x2="8" y2="13"></line>
-                <line x1="16" y1="17" x2="8" y2="17"></line>
-                <polyline points="10 9 9 9 8 9"></polyline>
-              </svg>
-              <span class="hidden xs:inline">Export</span><span class="hidden md:inline">&nbsp;Excel</span>
+              <i class="bi bi-file-earmark-excel"></i>
+              <span>Export Excel</span>
+            </button>
+
+            <button
+              type="button"
+              id="exportPdfBtn"
+              class="h-7 sm:h-8 px-2.5 sm:px-3 rounded-xl glass-pill text-[10.5px] sm:text-[11px] font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-600 hover:text-white transition flex items-center gap-1.5 shadow-sm shrink-0 cursor-pointer"
+              title="Export filtered records to Portrait PDF"
+            >
+              <i class="bi bi-file-earmark-pdf"></i>
+              <span>Export PDF</span>
             </button>
             <?php endif; ?>
 
@@ -565,6 +571,9 @@ include dirname(__DIR__) . '/partials/dashboard-head.php';
 
   <!-- Injected JSON Records Data from PHP Backend -->
   <script>
+    window.PORTAL_BRAND_NAME = <?php echo json_encode(function_exists('get_portal_brand_name') ? get_portal_brand_name() : 'Engineering Dept CE & IT', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.PORTAL_LOGO_URL = <?php echo json_encode(function_exists('v_asset') ? v_asset('assets/images/dashboard-logo.webp') : 'assets/images/dashboard-logo.webp', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.PORTAL_FONT_FAMILY = <?php echo json_encode(function_exists('get_portal_font_config') ? (get_portal_font_config()['font_family'] ?? "'PT Serif', Georgia, 'Times New Roman', serif") : "'PT Serif', Georgia, 'Times New Roman', serif", JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     window.initialZeroRecords = <?php echo json_encode($records ?? [], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
     window.canDeleteZeroStudent = <?php echo (class_exists('Core\Auth') && \Core\Auth::can('zero_student.delete')) ? 'true' : 'false'; ?>;
     window.canExportZeroStudent = <?php echo (class_exists('Core\Auth') && \Core\Auth::can('zero_student.export')) ? 'true' : 'false'; ?>;
