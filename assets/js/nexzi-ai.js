@@ -6,10 +6,11 @@
 (function () {
   'use strict';
 
-  const openBtn = document.getElementById('openNexziAiBtn');
+  const fabBtn = document.getElementById('nexziFabBtn');
   const modal = document.getElementById('nexziAiModal');
-  if (!openBtn || !modal) return;
+  if (!modal) return;
 
+  const expandBtn = document.getElementById('nexziExpandBtn');
   const closeBtn = document.getElementById('closeNexziAiBtn');
   const clearBtn = document.getElementById('nexziClearBtn');
   const headerBot = document.getElementById('nexziHeaderBot');
@@ -22,8 +23,29 @@
   const sendBtn = document.getElementById('nexziSendBtn');
 
   const baseUrl = (window.NEXZI_BASE_URL || './').replace(/\/?$/, '/');
+  const aiLogoUrl = window.NEXZI_AI_LOGO_URL || (baseUrl + 'assets/images/ai-logo.webp');
+  const aiLogoFallback = window.NEXZI_AI_LOGO_FALLBACK || (baseUrl + 'assets/images/ai-logo.svg');
+  const userKey = (window.PORTAL_USER && window.PORTAL_USER.email) ? String(window.PORTAL_USER.email).toLowerCase() : 'guest';
+  const STORAGE_KEY = 'nexzi_chat_state_v1_' + userKey;
+  let chatState = { stats: [], suggestions: [], messages: [] };
   let initialized = false;
   let isBusy = false;
+
+  function saveChatState() {
+    try {
+      if (chatState.messages.length > 50) {
+        chatState.messages = chatState.messages.slice(-50);
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(chatState));
+    } catch (_err) {}
+  }
+
+  function clearSavedChatState() {
+    chatState = { stats: [], suggestions: [], messages: [] };
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_err) {}
+  }
 
   function getBotAvatarHtml(thinking) {
     return (
@@ -157,7 +179,11 @@
     };
   }
 
-  function appendUserMessage(content) {
+  function appendUserMessage(content, skipSave) {
+    if (!skipSave) {
+      chatState.messages.push({ role: 'user', content: String(content || '') });
+      saveChatState();
+    }
     const wrapper = document.createElement('div');
     wrapper.className = 'flex justify-end nexzi-msg-enter';
 
@@ -170,7 +196,15 @@
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
 
-  async function appendAiMessageAnimated(content, highlights, instant) {
+  async function appendAiMessageAnimated(content, highlights, instant, skipSave) {
+    if (!skipSave) {
+      chatState.messages.push({
+        role: 'ai',
+        content: String(content || ''),
+        highlights: Array.isArray(highlights) ? highlights : []
+      });
+      saveChatState();
+    }
     const wrapper = document.createElement('div');
     wrapper.className = 'flex items-start gap-2.5 justify-start nexzi-msg-enter';
     wrapper.innerHTML = getBotAvatarHtml(false);
@@ -215,6 +249,24 @@
       });
       bubble.appendChild(grid);
     }
+
+    // Subtle Copy action bar on AI responses
+    const metaRow = document.createElement('div');
+    metaRow.className = 'mt-2 pt-1.5 border-t border-[var(--glass-border-light)]/60 flex items-center justify-end gap-2';
+    const copyBtn = document.createElement('button');
+    copyBtn.type = 'button';
+    copyBtn.className = 'inline-flex items-center gap-1 text-[10px] font-semibold text-[var(--text-muted)] hover:text-[var(--text-primary)] transition cursor-pointer';
+    copyBtn.innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg><span>Copy</span>';
+    copyBtn.addEventListener('click', function () {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(String(content || '')).then(function () {
+          copyBtn.querySelector('span').textContent = 'Copied!';
+          setTimeout(function () { copyBtn.querySelector('span').textContent = 'Copy'; }, 1500);
+        });
+      }
+    });
+    metaRow.appendChild(copyBtn);
+    bubble.appendChild(metaRow);
 
     messagesEl.scrollTop = messagesEl.scrollHeight;
   }
@@ -265,8 +317,10 @@
         return;
       }
       const d = res.json.data || {};
-      renderStats(d.quickStats || []);
-      renderSuggestions(d.suggestions || []);
+      chatState.stats = d.quickStats || [];
+      chatState.suggestions = d.suggestions || [];
+      renderStats(chatState.stats);
+      renderSuggestions(chatState.suggestions);
       await appendAiMessageAnimated(d.greeting || 'Nexzi AI is ready.', [], false);
       initialized = true;
     } catch (err) {
@@ -324,6 +378,8 @@
         const d = res.json.data || {};
         await appendAiMessageAnimated(d.answer || 'No data found.', d.highlights || [], false);
         if (Array.isArray(d.suggestions) && d.suggestions.length) {
+          chatState.suggestions = d.suggestions;
+          saveChatState();
           renderSuggestions(d.suggestions);
         }
       }
@@ -343,9 +399,7 @@
     if (callout) {
       callout.classList.add('hidden');
     }
-    openBtn.classList.remove('nexzi-btn-attract');
-    const navBtn = document.getElementById('aiAssistantBtn');
-    if (navBtn) navBtn.classList.remove('nexzi-btn-attract');
+    if (fabBtn) fabBtn.classList.remove('nexzi-btn-attract');
     try { sessionStorage.setItem('nexzi_callout_seen', '1'); } catch (e) {}
   }
 
@@ -361,9 +415,7 @@
     setTimeout(function () {
       if (!modal.classList.contains('hidden')) return;
       callout.classList.remove('hidden');
-      openBtn.classList.add('nexzi-btn-attract');
-      const navBtn = document.getElementById('aiAssistantBtn');
-      if (navBtn) navBtn.classList.add('nexzi-btn-attract');
+      if (fabBtn) fabBtn.classList.add('nexzi-btn-attract');
     }, 900);
 
     if (closeCallout) {
@@ -373,19 +425,54 @@
       });
     }
 
-    // Auto-fade callout gently after 10 seconds so it never clutters the dashboard
+    // Auto-fade callout gently after 10 seconds so it never clutters the screen
     setTimeout(dismissAttractCallout, 11000);
   }
 
-  function openModal() {
+  async function restoreChatState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.messages) || parsed.messages.length === 0) {
+        return false;
+      }
+      chatState = {
+        stats: Array.isArray(parsed.stats) ? parsed.stats : [],
+        suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
+        messages: parsed.messages
+      };
+      messagesEl.innerHTML = '';
+      renderStats(chatState.stats);
+      renderSuggestions(chatState.suggestions);
+      for (let i = 0; i < chatState.messages.length; i++) {
+        const msg = chatState.messages[i];
+        if (msg.role === 'user') {
+          appendUserMessage(msg.content, true);
+        } else {
+          await appendAiMessageAnimated(msg.content, msg.highlights || [], true, true);
+        }
+      }
+      initialized = true;
+      return true;
+    } catch (_err) {
+      return false;
+    }
+  }
+
+  async function openModal() {
     dismissAttractCallout();
+    if (fabBtn) fabBtn.classList.add('nexzi-fab-hidden');
     modal.classList.remove('hidden');
     modal.classList.add('flex');
     requestAnimationFrame(function () {
       modal.classList.add('nexzi-open');
     });
     if (!initialized) {
-      loadSummary();
+      const restored = await restoreChatState();
+      if (!restored) {
+        loadSummary();
+      }
     }
     setTimeout(function () { input.focus(); }, 160);
   }
@@ -395,19 +482,19 @@
     setTimeout(function () {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
+      modal.classList.remove('nexzi-expanded');
+      if (fabBtn) fabBtn.classList.remove('nexzi-fab-hidden');
     }, 240);
   }
 
-  openBtn.addEventListener('click', openModal);
-  ['aiAssistantBtn', 'mobileAiAssistantBtn'].forEach(function (id) {
-    const navBtn = document.getElementById(id);
-    if (navBtn) {
-      navBtn.addEventListener('click', function (e) {
-        e.preventDefault();
-        openModal();
-      });
-    }
-  });
+  if (fabBtn) {
+    fabBtn.addEventListener('click', openModal);
+  }
+  if (expandBtn) {
+    expandBtn.addEventListener('click', function () {
+      modal.classList.toggle('nexzi-expanded');
+    });
+  }
   if (new URLSearchParams(window.location.search).get('nexzi') === '1') {
     openModal();
   }
@@ -415,6 +502,7 @@
   if (clearBtn) {
     clearBtn.addEventListener('click', function () {
       if (isBusy) return;
+      clearSavedChatState();
       initialized = false;
       loadSummary();
     });

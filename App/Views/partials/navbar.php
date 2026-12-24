@@ -149,37 +149,6 @@ $sessionExpiresAt = $isLoggedIn && method_exists('Core\Auth', 'sessionExpiresAt'
           <span>Portal</span>
         </a>
 
-        <?php if (\Core\Auth::can('dashboard.nexzi_ai')): ?>
-        <!-- NEXZI AI Button + Non-intrusive Welcome Callout -->
-        <div class="relative inline-flex items-center shrink-0">
-          <button id="aiAssistantBtn" type="button" class="h-10 px-4 rounded-full ai-assistant-btn flex items-center gap-2 text-[13px] font-bold tracking-tight shrink-0 cursor-pointer" data-nexzi-href="<?php echo htmlspecialchars(function_exists('base_url') ? base_url('/dashboard?nexzi=1') : './dashboard?nexzi=1'); ?>">
-            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
-              <path stroke-linecap="round" stroke-linejoin="round" d="M20 3v4M22 5h-4"/>
-            </svg>
-            <span>NEXZI</span>
-          </button>
-
-          <div id="nexziAttractCallout" class="hidden absolute top-full left-1/2 -translate-x-1/2 mt-3 w-64 z-50 pointer-events-auto" role="status">
-            <div
-              class="nexzi-callout-bubble relative px-3.5 py-2.5 rounded-2xl border border-[var(--glass-border-strong)] backdrop-blur-xl text-left"
-              style="background: var(--glass-surface-strong); box-shadow: var(--glass-shadow);"
-            >
-              <div class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 border-l border-t border-[var(--glass-border-strong)]" style="background: var(--glass-surface-strong);"></div>
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-start gap-2 min-w-0">
-                  <span class="w-2 h-2 rounded-full bg-[var(--color-primary)] mt-1.5 shrink-0 animate-ping"></span>
-                  <p class="text-[11.5px] leading-snug font-medium text-[var(--text-primary)]">
-                    <span class="font-bold text-[var(--text-accent)]">Nexzi AI is ready!</span> Click here to ask about faculty, free slots &amp; alerts.
-                  </p>
-                </div>
-                <button type="button" id="nexziCalloutClose" class="text-[var(--text-muted)] hover:text-[var(--text-primary)] text-xs leading-none p-0.5 cursor-pointer shrink-0" aria-label="Dismiss tip">&times;</button>
-              </div>
-            </div>
-          </div>
-        </div>
-        <?php endif; ?>
-
         <!-- Card 1: Separate Notification Bell Card (In its own glass pill) -->
         <button
           id="notificationsBtn"
@@ -395,17 +364,8 @@ $sessionExpiresAt = $isLoggedIn && method_exists('Core\Auth', 'sessionExpiresAt'
 
   <!-- MOBILE DOWNSIDE COLLAPSIBLE MENU PANEL -->
   <div id="mobileSearchContainer" class="hidden md:hidden mt-2.5 pt-2.5 border-t border-black/10 space-y-2.5">
-    <!-- Row B: AI Assistant + Alerts + Dark/Light Mode -->
+    <!-- Row B: Alerts + Dark/Light Mode -->
     <div class="flex items-center justify-between gap-2">
-      <?php if (\Core\Auth::can('dashboard.nexzi_ai')): ?>
-      <button id="mobileAiAssistantBtn" type="button" class="flex-1 h-10 px-3.5 rounded-full ai-assistant-btn flex items-center justify-center gap-2 text-xs font-bold cursor-pointer" data-nexzi-href="<?php echo htmlspecialchars(function_exists('base_url') ? base_url('/dashboard?nexzi=1') : './dashboard?nexzi=1'); ?>">
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/>
-        </svg>
-        <span>NEXZI</span>
-      </button>
-      <?php endif; ?>
-
       <button id="mobileNotifBtn" type="button" class="h-10 px-3 rounded-full side-menu-glass flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)] relative" aria-label="Mobile Notifications">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
@@ -521,4 +481,7 @@ $sessionExpiresAt = $isLoggedIn && method_exists('Core\Auth', 'sessionExpiresAt'
 
 <!-- Responsive Left-Bottom Hard Refresh & Cache Bust Button -->
 <?php if (file_exists(__DIR__ . '/refresh-button.php')) include __DIR__ . '/refresh-button.php'; ?>
+
+<!-- Global Bottom-Right NEXZI AI Chatbot -->
+<?php if (file_exists(__DIR__ . '/nexzi-chatbot.php')) include __DIR__ . '/nexzi-chatbot.php'; ?>
 
