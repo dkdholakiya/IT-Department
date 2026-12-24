@@ -538,7 +538,7 @@ const facultyData = [
         "link": "https://erp.gmiu.edu.in/admin/activity/report?teacher=322&type=8&activity=0&cumulative=0",
         "semClass": "Diploma 1st Sem - A (CSE)",
         "driveLink": "https://drive.google.com/drive/folders/15disgDeKB2NIlAmjg4jebm1e3NHMRFZA?usp=sharing",
-        "status": "active"
+        "status": "inactive"
     },
     {
         "id": "VDV",
@@ -838,7 +838,7 @@ const facultyData = [
         "link": "",
         "semClass": "",
         "driveLink": "",
-        "status": "active"
+        "status": "inactive"
     },
     {
         "id": "knr",

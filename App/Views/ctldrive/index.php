@@ -229,6 +229,9 @@ $canDownload = $canDownload ?? false;
 
   <script>
     window.APP_BASE_URL = '<?php echo function_exists("base_url") ? base_url("/") : "./"; ?>';
+    window.PORTAL_BRAND_NAME = <?php echo json_encode(function_exists('get_portal_brand_name') ? get_portal_brand_name() : 'Engineering Dept CE & IT', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.PORTAL_LOGO_URL = <?php echo json_encode(function_exists('v_asset') ? v_asset('assets/images/dashboard-logo.webp') : 'assets/images/dashboard-logo.webp', JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
+    window.PORTAL_FONT_FAMILY = <?php echo json_encode(function_exists('get_portal_font_config') ? (get_portal_font_config()['font_family'] ?? "'PT Serif', Georgia, 'Times New Roman', serif") : "'PT Serif', Georgia, 'Times New Roman', serif", JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     window.CTLDRIVE_INITIAL_RECORDS = <?php echo json_encode($records ?? [], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
     window.CTLDRIVE_CAN_VIEW_ALL = <?php echo $canViewAll ? 'true' : 'false'; ?>;
   </script>

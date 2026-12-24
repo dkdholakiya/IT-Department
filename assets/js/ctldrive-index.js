@@ -235,57 +235,251 @@
         applyFilters();
     };
 
-    function mapExportRows(records) {
-        return records.map((r, i) => ({
-            '#': i + 1,
-            'Date': r.scanDate,
-            'Faculty Name': r.facultyName,
-            'Department': r.department,
-            'Email': r.email,
-            'Folder Name': r.folderName,
-            'Total Folders': Number(r.totalFolders || 0),
-            'Non-Empty': Number(r.nonEmptyFolders || 0),
-            'Empty': Number(r.emptyFolders || 0),
-            'Total Docs': Number(r.totalDocs || 0)
-        }));
+    function getExportMeta() {
+        const brandName = window.PORTAL_BRAND_NAME || 'Engineering Dept CE & IT';
+        const filterParts = [
+            `Date: ${currentDateFilter || 'All Dates'}`,
+            `Dept: ${currentDeptFilter || 'ALL'}`
+        ];
+        if (currentSearchQuery) {
+            filterParts.push(`Search: "${currentSearchQuery}"`);
+        }
+        const now = new Date();
+        const generatedAt = now.toLocaleString('en-IN', {
+            year: 'numeric',
+            month: 'short',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        return {
+            brandName,
+            logoUrl: window.PORTAL_LOGO_URL || '',
+            filterLabel: filterParts.join(' | '),
+            generatedAt
+        };
     }
 
-    function buildPdfSectionHtml(title, records) {
+    function computeTotals(records) {
+        return records.reduce((acc, r) => {
+            acc.totalFolders += Number(r.totalFolders || 0);
+            acc.nonEmpty += Number(r.nonEmptyFolders || 0);
+            acc.empty += Number(r.emptyFolders || 0);
+            acc.totalDocs += Number(r.totalDocs || 0);
+            return acc;
+        }, { totalFolders: 0, nonEmpty: 0, empty: 0, totalDocs: 0 });
+    }
+
+    function buildExcelSheet(title, records, meta) {
+        const headers = [
+            'Index', 'Date', 'Faculty Name', 'Department', 'Email',
+            'Folder Name', 'Total Folders', 'Non-Empty', 'Empty', 'Total Docs'
+        ];
+        const totals = computeTotals(records);
+        const rows = records.map((r, i) => [
+            i + 1,
+            r.scanDate || '',
+            r.facultyName || '',
+            r.department || '',
+            r.email || '',
+            r.folderName || '-',
+            Number(r.totalFolders || 0),
+            Number(r.nonEmptyFolders || 0),
+            Number(r.emptyFolders || 0),
+            Number(r.totalDocs || 0)
+        ]);
+
+        const aoa = [
+            [`${meta.brandName} — CE & IT Academic Portal`],
+            [`CTL Drive — ${title} Date-Wise Scan Summaries`],
+            [`${meta.filterLabel} | Generated: ${meta.generatedAt} | Records: ${records.length}`],
+            [],
+            headers,
+            ...rows,
+            ['', '', 'TOTAL', '', '', '', totals.totalFolders, totals.nonEmpty, totals.empty, totals.totalDocs]
+        ];
+
+        const ws = XLSX.utils.aoa_to_sheet(aoa);
+        ws['!merges'] = [
+            { s: { r: 0, c: 0 }, e: { r: 0, c: 9 } },
+            { s: { r: 1, c: 0 }, e: { r: 1, c: 9 } },
+            { s: { r: 2, c: 0 }, e: { r: 2, c: 9 } },
+            { s: { r: 3, c: 0 }, e: { r: 3, c: 9 } }
+        ];
+        ws['!cols'] = [
+            { wch: 7 },
+            { wch: 13 },
+            { wch: 24 },
+            { wch: 12 },
+            { wch: 28 },
+            { wch: 26 },
+            { wch: 13 },
+            { wch: 11 },
+            { wch: 10 },
+            { wch: 12 }
+        ];
+        ws['!autofilter'] = { ref: `A5:J${5 + records.length}` };
+        return ws;
+    }
+
+    function loadLogoDataUrl(url) {
+        return new Promise((resolve) => {
+            if (!url) {
+                resolve(null);
+                return;
+            }
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => {
+                try {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = img.naturalWidth || 128;
+                    canvas.height = img.naturalHeight || 128;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0);
+                    resolve(canvas.toDataURL('image/png'));
+                } catch (_err) {
+                    resolve(null);
+                }
+            };
+            img.onerror = () => resolve(null);
+            img.src = url;
+        });
+    }
+
+    function buildPdfSectionHtml(title, records, accentHex) {
         if (records.length === 0) return '';
-        const rowsHtml = records.map((r, i) => `
-            <tr>
-                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${i + 1}</td>
-                <td style="padding:6px;border:1px solid #cbd5e1;">${escapeHtml(r.scanDate)}</td>
-                <td style="padding:6px;border:1px solid #cbd5e1;font-weight:600;">${escapeHtml(r.facultyName)}</td>
-                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${escapeHtml(r.department)}</td>
-                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${Number(r.totalFolders || 0)}</td>
-                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#059669;font-weight:700;">${Number(r.nonEmptyFolders || 0)}</td>
-                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;color:#dc2626;font-weight:700;">${Number(r.emptyFolders || 0)}</td>
-                <td style="padding:6px;border:1px solid #cbd5e1;text-align:center;">${Number(r.totalDocs || 0)}</td>
-            </tr>
-        `).join('');
+        const totals = computeTotals(records);
+        const cellBorder = 'border:1px solid #94a3b8;';
+        const thBorder = 'border:1px solid rgba(255,255,255,0.35);';
+
+        const cellPad = '3.5px 6px';
+        const numPad = '3.5px 4px';
+
+        const rowsHtml = records.map((r, i) => {
+            const rowBg = i % 2 === 1 ? '#f8fafc' : '#ffffff';
+            return `
+                <tr style="background:${rowBg};">
+                    <td style="padding:${numPad};${cellBorder}text-align:center;color:#64748b;">${i + 1}</td>
+                    <td style="padding:${numPad};${cellBorder}text-align:center;white-space:nowrap;">${escapeHtml(r.scanDate)}</td>
+                    <td style="padding:${cellPad};${cellBorder}word-break:break-word;line-height:1.2;">
+                        <div style="font-weight:700;color:#0f172a;">${escapeHtml(r.facultyName)}</div>
+                        <div style="font-size:9px;color:#64748b;margin-top:1px;">${escapeHtml(r.email)}</div>
+                    </td>
+                    <td style="padding:${cellPad};${cellBorder}word-break:break-word;color:#334155;">${escapeHtml(r.folderName || '-')}</td>
+                    <td style="padding:${numPad};${cellBorder}text-align:center;font-weight:600;">${Number(r.totalFolders || 0)}</td>
+                    <td style="padding:${numPad};${cellBorder}text-align:center;color:#059669;font-weight:700;">${Number(r.nonEmptyFolders || 0)}</td>
+                    <td style="padding:${numPad};${cellBorder}text-align:center;color:#dc2626;font-weight:700;">${Number(r.emptyFolders || 0)}</td>
+                    <td style="padding:${numPad};${cellBorder}text-align:center;color:#1e293b;">${Number(r.totalDocs || 0)}</td>
+                </tr>
+            `;
+        }).join('');
 
         return `
-            <h3 style="margin:14px 0 6px;font-size:13px;color:#1e293b;">${escapeHtml(title)} (${records.length})</h3>
-            <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:10px;">
-                <thead>
-                    <tr style="background:#f1f5f9;">
-                        <th style="padding:6px;border:1px solid #cbd5e1;">#</th>
-                        <th style="padding:6px;border:1px solid #cbd5e1;">Date</th>
-                        <th style="padding:6px;border:1px solid #cbd5e1;text-align:left;">Faculty</th>
-                        <th style="padding:6px;border:1px solid #cbd5e1;">Dept</th>
-                        <th style="padding:6px;border:1px solid #cbd5e1;">Folders</th>
-                        <th style="padding:6px;border:1px solid #cbd5e1;">Non-Empty</th>
-                        <th style="padding:6px;border:1px solid #cbd5e1;">Empty</th>
-                        <th style="padding:6px;border:1px solid #cbd5e1;">Docs</th>
-                    </tr>
-                </thead>
-                <tbody>${rowsHtml}</tbody>
-            </table>
+            <div style="width:100%;">
+                <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 10px;margin-bottom:6px;background:#f1f5f9;border-left:4px solid ${accentHex};border-radius:4px;">
+                    <div>
+                        <div style="font-size:14px;font-weight:700;color:#0f172a;text-transform:uppercase;letter-spacing:0.4px;">${escapeHtml(title)}</div>
+                        <div style="font-size:10.5px;color:#475569;margin-top:1px;">Total Scans: <strong>${records.length}</strong></div>
+                    </div>
+                    <div style="font-size:10.5px;color:#334155;text-align:right;">
+                        Folders: <strong>${totals.totalFolders}</strong> &nbsp;|&nbsp;
+                        <span style="color:#059669;">Non-Empty: <strong>${totals.nonEmpty}</strong></span> &nbsp;|&nbsp;
+                        <span style="color:#dc2626;">Empty: <strong>${totals.empty}</strong></span> &nbsp;|&nbsp;
+                        Docs: <strong>${totals.totalDocs}</strong>
+                    </div>
+                </div>
+                <table style="width:100%;box-sizing:border-box;table-layout:fixed;border-collapse:separate;border-spacing:2px;border:1.5px solid #475569;background:#ffffff;font-size:11px;line-height:1.3;">
+                    <thead>
+                        <tr style="background:${accentHex};color:#ffffff;font-size:11.5px;">
+                            <th style="width:7%;padding:6px 4px;${thBorder}text-align:center;">Index</th>
+                            <th style="width:12%;padding:6px 4px;${thBorder}text-align:center;">Date</th>
+                            <th style="padding:6px 6px;${thBorder}text-align:left;">Faculty</th>
+                            <th style="width:20%;padding:6px 6px;${thBorder}text-align:left;">Folder Name</th>
+                            <th style="width:9%;padding:6px 4px;${thBorder}text-align:center;">Folders</th>
+                            <th style="width:11%;padding:6px 4px;${thBorder}text-align:center;">Non-Empty</th>
+                            <th style="width:8%;padding:6px 4px;${thBorder}text-align:center;">Empty</th>
+                            <th style="width:8%;padding:6px 4px;${thBorder}text-align:center;">Docs</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background:#ffffff;">
+                            <td colspan="8" style="height:8px;padding:3px 6px;${cellBorder}">&nbsp;</td>
+                        </tr>
+                        ${rowsHtml}
+                    </tbody>
+                    <tfoot>
+                        <tr style="background:#e2e8f0;font-weight:700;color:#0f172a;">
+                            <td colspan="4" style="padding:6px;${cellBorder}text-align:right;">Department Total (${records.length} scans)</td>
+                            <td style="padding:6px 4px;${cellBorder}text-align:center;">${totals.totalFolders}</td>
+                            <td style="padding:6px 4px;${cellBorder}text-align:center;color:#059669;">${totals.nonEmpty}</td>
+                            <td style="padding:6px 4px;${cellBorder}text-align:center;color:#dc2626;">${totals.empty}</td>
+                            <td style="padding:6px 4px;${cellBorder}text-align:center;">${totals.totalDocs}</td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
         `;
     }
 
-    window.exportIndexSummary = function (mode = 'both') {
+    function applyPdfHeaderAndFooter(pdf, meta, logoDataUrl) {
+        const totalPages = pdf.internal.getNumberOfPages();
+        const pageWidth = pdf.internal.pageSize.getWidth();
+        const pageHeight = pdf.internal.pageSize.getHeight();
+        const marginX = 5;
+
+        for (let i = 1; i <= totalPages; i++) {
+            pdf.setPage(i);
+
+            // Running Header
+            let textX = marginX;
+            if (logoDataUrl) {
+                try {
+                    pdf.addImage(logoDataUrl, 'PNG', marginX, 5.5, 11.5, 11.5);
+                    textX = marginX + 14.5;
+                } catch (_err) {
+                    textX = marginX;
+                }
+            }
+
+            pdf.setFont('times', 'bold');
+            pdf.setFontSize(13.5);
+            pdf.setTextColor(15, 23, 42);
+            pdf.text(meta.brandName, textX, 10.5);
+
+            pdf.setFont('times', 'normal');
+            pdf.setFontSize(10);
+            pdf.setTextColor(71, 85, 105);
+            pdf.text('CTL Drive — Date-Wise Scan Summaries', textX, 15.5);
+
+            pdf.setFont('times', 'normal');
+            pdf.setFontSize(9);
+            pdf.setTextColor(71, 85, 105);
+            pdf.text(meta.filterLabel, pageWidth - marginX, 10.5, { align: 'right' });
+            pdf.setTextColor(100, 116, 139);
+            pdf.text(`Generated: ${meta.generatedAt}`, pageWidth - marginX, 15.5, { align: 'right' });
+
+            pdf.setDrawColor(203, 213, 225);
+            pdf.setLineWidth(0.4);
+            pdf.line(marginX, 19.5, pageWidth - marginX, 19.5);
+
+            // Running Footer
+            pdf.setDrawColor(203, 213, 225);
+            pdf.setLineWidth(0.3);
+            pdf.line(marginX, pageHeight - 11.5, pageWidth - marginX, pageHeight - 11.5);
+
+            pdf.setFont('times', 'normal');
+            pdf.setFontSize(9.5);
+            pdf.setTextColor(100, 116, 139);
+            pdf.text(`${meta.brandName} • CE & IT Academic Portal`, marginX, pageHeight - 6.5);
+
+            pdf.setFont('times', 'bold');
+            pdf.setTextColor(51, 65, 85);
+            pdf.text(`Page ${i} of ${totalPages}`, pageWidth - marginX, pageHeight - 6.5, { align: 'right' });
+        }
+    }
+
+    window.exportIndexSummary = async function (mode = 'both') {
         if (filteredRecords.length === 0) {
             alert('No records to export.');
             return;
@@ -293,41 +487,94 @@
         const suffix = currentDateFilter || new Date().toISOString().slice(0, 10);
         const itRecords = filteredRecords.filter(r => isDeptMatch(r, 'IT'));
         const ceRecords = filteredRecords.filter(r => isDeptMatch(r, 'CE'));
+        const otherRecords = filteredRecords.filter(r => !isDeptMatch(r, 'IT') && !isDeptMatch(r, 'CE'));
+        const meta = getExportMeta();
 
         if ((mode === 'excel' || mode === 'both') && typeof XLSX !== 'undefined') {
             const wb = XLSX.utils.book_new();
             if (itRecords.length > 0) {
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mapExportRows(itRecords)), 'IT Department');
+                XLSX.utils.book_append_sheet(wb, buildExcelSheet('IT Department', itRecords, meta), 'IT Department');
             }
             if (ceRecords.length > 0) {
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mapExportRows(ceRecords)), 'CE Department');
+                XLSX.utils.book_append_sheet(wb, buildExcelSheet('CE Department', ceRecords, meta), 'CE Department');
             }
-            if (itRecords.length === 0 && ceRecords.length === 0) {
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mapExportRows(filteredRecords)), 'Drive Scan Summaries');
+            if (otherRecords.length > 0 || (itRecords.length === 0 && ceRecords.length === 0)) {
+                const fallbackRows = otherRecords.length > 0 ? otherRecords : filteredRecords;
+                XLSX.utils.book_append_sheet(wb, buildExcelSheet('Other Departments', fallbackRows, meta), 'Drive Scan Summaries');
             }
             XLSX.writeFile(wb, `CTLDrive_Summaries_${suffix}.xlsx`);
         }
 
         if ((mode === 'pdf' || mode === 'both') && typeof html2pdf !== 'undefined') {
-            const sectionsHtml =
-                buildPdfSectionHtml('IT Department', itRecords) +
-                buildPdfSectionHtml('CE Department', ceRecords);
+            if (document.fonts && document.fonts.ready) {
+                await document.fonts.ready;
+            }
+            const logoDataUrl = await loadLogoDataUrl(meta.logoUrl);
+            const sections = [];
+            if (itRecords.length > 0) {
+                sections.push({ title: 'IT Department', records: itRecords, color: '#312e81' });
+            }
+            if (ceRecords.length > 0) {
+                sections.push({ title: 'CE Department', records: ceRecords, color: '#4c1d95' });
+            }
+            if (otherRecords.length > 0) {
+                sections.push({ title: 'Other Departments', records: otherRecords, color: '#1e293b' });
+            }
 
-            const container = document.createElement('div');
-            container.innerHTML = `
-                <div style="font-family:Arial,sans-serif;padding:16px;color:#0f172a;">
-                    <h2 style="margin:0 0 4px;">CTL Drive — Date-Wise Scan Summaries</h2>
-                    <p style="margin:0 0 12px;font-size:12px;color:#475569;">Filter: ${escapeHtml(currentDateFilter || 'All Dates')} | Dept: ${escapeHtml(currentDeptFilter)} | Records: ${filteredRecords.length}</p>
-                    ${sectionsHtml}
-                </div>
-            `;
-            html2pdf().set({
-                margin: 8,
-                filename: `CTLDrive_Summaries_${suffix}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
-            }).from(container).save();
+            const themeFont = window.PORTAL_FONT_FAMILY
+                || (window.getComputedStyle && getComputedStyle(document.body).fontFamily)
+                || "'PT Serif', Georgia, 'Times New Roman', serif";
+
+            const emptyPlaceholder = document.createElement('div');
+            const pdf = await html2pdf().set({
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            }).from(emptyPlaceholder).toPdf().get('pdf');
+
+            const marginTop = 21.5;
+            const pageFullWidth = 210;
+            const maxContentHeight = 262.5;
+
+            for (let idx = 0; idx < sections.length; idx++) {
+                const sec = sections[idx];
+                const sectionEl = document.createElement('div');
+                sectionEl.style.width = '210mm';
+                sectionEl.style.margin = '0';
+                sectionEl.style.padding = '0 5mm';
+                sectionEl.style.boxSizing = 'border-box';
+                sectionEl.style.background = '#ffffff';
+                sectionEl.style.fontFamily = themeFont;
+                sectionEl.style.color = '#0f172a';
+                sectionEl.innerHTML = `<style>.ctldrive-pdf-root, .ctldrive-pdf-root * { font-family: ${themeFont} !important; box-sizing: border-box; }</style><div class="ctldrive-pdf-root" style="width:100%;">${buildPdfSectionHtml(sec.title, sec.records, sec.color)}</div>`;
+
+                const canvas = await html2pdf().set({
+                    margin: 0,
+                    html2canvas: {
+                        scale: 2,
+                        useCORS: true,
+                        backgroundColor: '#ffffff',
+                        scrollX: 0,
+                        scrollY: 0
+                    }
+                }).from(sectionEl).toCanvas().get('canvas');
+
+                if (idx > 0) {
+                    pdf.addPage();
+                }
+
+                const drawWidth = pageFullWidth;
+                let drawHeight = (canvas.height * drawWidth) / canvas.width;
+
+                // Keep full 200mm content width (210mm canvas with 5mm padding each side)
+                if (drawHeight > maxContentHeight) {
+                    drawHeight = maxContentHeight;
+                }
+
+                const imgData = canvas.toDataURL('image/jpeg', 0.98);
+                pdf.addImage(imgData, 'JPEG', 0, marginTop, drawWidth, drawHeight);
+            }
+
+            applyPdfHeaderAndFooter(pdf, meta, logoDataUrl);
+            pdf.save(`CTLDrive_Summaries_${suffix}.pdf`);
         }
     };
 
